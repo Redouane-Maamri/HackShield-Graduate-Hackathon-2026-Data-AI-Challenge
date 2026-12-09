@@ -42,9 +42,15 @@ class ClauseRetriever:
         self.matrix = self.vectorizer.fit_transform(f"{c.title}. {c.text}" for c in clauses)
 
     def search(self, query: str, k: int = 1) -> list[tuple[Clause, float]]:
-        scores = cosine_similarity(self.vectorizer.transform([query]), self.matrix)[0]
-        ranked = sorted(zip(self.clauses, scores), key=lambda x: -x[1])
-        return [(c, float(s)) for c, s in ranked[:k] if s >= MIN_SCORE]
+        return self.search_many([query], k)[0]
+
+    def search_many(self, queries: list[str], k: int = 1) -> list[list[tuple[Clause, float]]]:
+        """Toutes les requetes en un seul appel (une transformation TF-IDF au lieu de n)."""
+        out = []
+        for scores in cosine_similarity(self.vectorizer.transform(queries), self.matrix):
+            ranked = sorted(zip(self.clauses, scores), key=lambda x: -x[1])
+            out.append([(c, float(s)) for c, s in ranked[:k] if s >= MIN_SCORE])
+        return out
 
 
 def build_queries(store: EvidenceStore, missing: list[str], issue_codes: list[str]) -> list[str]:
@@ -65,8 +71,8 @@ def build_queries(store: EvidenceStore, missing: list[str], issue_codes: list[st
 
 def add_clause_evidence(store: EvidenceStore, retriever: ClauseRetriever, queries: list[str]) -> None:
     best: dict[str, tuple[Clause, float, str]] = {}
-    for q in queries:
-        for clause, score in retriever.search(q, k=1):
+    for q, hits in zip(queries, retriever.search_many(queries, k=1)):
+        for clause, score in hits:
             if clause.clause_id not in best or score > best[clause.clause_id][1]:
                 best[clause.clause_id] = (clause, score, q)
     for clause, score, q in sorted(best.values(), key=lambda x: x[0].clause_id):

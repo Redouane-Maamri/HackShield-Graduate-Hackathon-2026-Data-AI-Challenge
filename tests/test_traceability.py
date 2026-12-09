@@ -58,10 +58,13 @@ def test_arbiter_is_blind(run, workdir):
     shutil.rmtree(workdir.parent / "sample-claim")  # plus aucune piece sur le disque
     replay = arbiter.enforce_citations(arbiter.decide(EvidenceStore.model_validate_json(store.model_dump_json())),
                                        store)
-    assert replay.model_dump(exclude={"timings_ms"}) == d.model_dump(exclude={"timings_ms"})
+    assert replay.model_dump(exclude={"timings_ms", "trace"}) == d.model_dump(exclude={"timings_ms", "trace"})
 
 
 def test_arbiter_signature_takes_only_the_store():
     import inspect
 
-    assert list(inspect.signature(arbiter.decide).parameters) == ["store"]
+    params = inspect.signature(arbiter.decide).parameters
+    assert list(params)[0] == "store"
+    # Les seuls autres parametres sont des seuils numeriques (analyse de sensibilite), jamais des pieces.
+    assert all(isinstance(p.default, float) for name, p in params.items() if name != "store")

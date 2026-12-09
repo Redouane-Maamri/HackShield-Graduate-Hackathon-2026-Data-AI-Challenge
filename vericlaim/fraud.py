@@ -23,6 +23,9 @@ WEIGHTS = {
     "amount_mismatch": 0.35,
     "amount_mismatch_x2": 0.45,  # montant declare > 2x le devis (ou inverse)
     "zone_mismatch": 0.25,
+    "image_zone_mismatch": 0.35,
+    "photo_reused": 0.50,
+    "photo_before_incident": 0.45,
     "damage_not_visible": 0.20,
     "image_uncertain": 0.10,
     "vague_circumstances": 0.15,

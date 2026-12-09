@@ -141,6 +141,26 @@ class EvidenceStore(BaseModel):
 # ---------------------------------------------------------------- sortie
 
 
+class TraceStep(BaseModel):
+    """Execution d'un agent specialiste (pour la frise du pipeline dans la demo)."""
+
+    stage: str
+    target: str
+    ms: float
+    start_ms: float = 0
+    evidences: int = 0
+    status: Literal["ok", "warning", "error"] = "ok"
+
+
+class RuleStep(BaseModel):
+    """Une regle de l'arbitre, evaluee dans l'ordre : declenchee ou non, et pourquoi."""
+
+    rule: int
+    label: str
+    triggered: bool
+    detail: str = ""
+
+
 class Decision(BaseModel):
     claim_id: str
     decision: Literal["covered", "not_covered", "undetermined"]
@@ -154,4 +174,7 @@ class Decision(BaseModel):
     needs_human_review: bool
     explanation: str
     errors: list[PipelineError] = Field(default_factory=list)
+    rule_path: list[RuleStep] = Field(default_factory=list)  # regles de l'arbitre evaluees, dans l'ordre
+    confidence_breakdown: dict[str, float] = Field(default_factory=dict)
     timings_ms: dict[str, float] = Field(default_factory=dict)
+    trace: list[TraceStep] = Field(default_factory=list)

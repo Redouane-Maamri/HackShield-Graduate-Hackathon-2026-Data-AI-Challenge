@@ -62,10 +62,23 @@ def test_unsupported_file_type(run, workdir):
     assert d.route == "human_review" and ErrorCode.INVALID_INPUT in codes(d)
 
 
-def test_photo_without_vision_model_is_not_guessed(run, workdir):
+def test_photo_without_vision_model_is_not_guessed(run, workdir, monkeypatch):
+    import numpy as np
+    from PIL import Image
+
+    monkeypatch.setenv("VERICLAIM_VISION_MODEL", str(workdir / "no-model.onnx"))
+    noise = (np.random.default_rng(0).random((480, 640, 3)) * 255).astype("uint8")
+    Image.fromarray(noise).save(workdir / "photo.jpg")
+    store, d = run(make_claim(attachments=["photo.jpg", "../sample-claim/repair-estimate.txt"]), base_dir=workdir)
+    assert d.route == "human_review" and ErrorCode.EXTRACTION_FAILED in codes(d)
+    assert not store.find(field="image_damage")  # aucune conclusion sur le dommage
+    assert store.find(field="image_checks")[0].attributes["width"] == 640  # controles faits quand meme
+
+
+def test_corrupted_photo_is_low_quality(run, workdir):
     (workdir / "photo.jpg").write_bytes(b"\xff\xd8\xff")
     _, d = run(make_claim(attachments=["photo.jpg", "../sample-claim/repair-estimate.txt"]), base_dir=workdir)
-    assert d.route == "human_review" and ErrorCode.EXTRACTION_FAILED in codes(d)
+    assert d.route == "human_review" and ErrorCode.LOW_QUALITY in codes(d)
 
 
 def test_unknown_policy(run, workdir):

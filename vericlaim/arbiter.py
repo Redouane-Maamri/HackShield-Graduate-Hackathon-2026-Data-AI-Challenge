@@ -18,12 +18,13 @@ Ordre des regles (la premiere qui s'applique gagne) :
 
 from __future__ import annotations
 
-from vericlaim.consistency import missing_evidence
+from vericlaim.consistency import REQUIRED, missing_evidence
 from vericlaim.fraud import COVERAGE_FOR_TYPE, REVIEW_THRESHOLD, risk_level
-from vericlaim.models import Decision, ErrorCode, EvidenceStore, PipelineError
+from vericlaim.models import Decision, ErrorCode, EvidenceStore, PipelineError, RuleStep
 
 BLOCKING = {ErrorCode.INVALID_INPUT, ErrorCode.LOW_QUALITY, ErrorCode.EXTRACTION_FAILED}
 MIN_AUTO_CONFIDENCE = 0.7
+DOUBT_THRESHOLD = 0.3  # >= : revue humaine (doute faible)
 PIECE_LABELS = {
     "description": "description du sinistre",
     "repair_estimate": "devis de reparation",
@@ -49,11 +50,36 @@ def _clause(store: EvidenceStore, clause_id: str) -> list[str]:
     return [clause_id, ev]
 
 
-def decide(store: EvidenceStore) -> Decision:
+def _confidence(completeness: float, extraction: float, agreement: float) -> tuple[float, dict]:
+    """Confiance = completude x qualite d'extraction x accord des signaux (formule documentee).
+
+    - completude : part des pieces exigees (C-03) presentes pour ce type de sinistre ;
+    - extraction : plus faible confiance parmi les preuves d'agents (formulaire, devis, image)
+      sur lesquelles repose la conclusion ;
+    - accord : 1 - score de fraude pour une decision automatique ; pour une revue, la force
+      du motif de revue (score de fraude, ou 0.6 pour un doute faible).
+    """
+    value = round(max(0.0, min(1.0, completeness * extraction * agreement)), 2)
+    return value, {"completeness": round(completeness, 3), "extraction": round(extraction, 3),
+                   "agreement": round(agreement, 3)}
+
+
+def _extraction(evidences) -> float:
+    agent = [e.confidence for e in evidences if e is not None and e.source_type in ("form", "pdf", "image")]
+    return min(agent) if agent else 1.0
+
+
+def decide(store: EvidenceStore, review_threshold: float = REVIEW_THRESHOLD,
+           doubt_threshold: float = DOUBT_THRESHOLD) -> Decision:
+    """Applique les 6 regles dans l'ordre. Les seuils sont parametrables pour l'analyse de sensibilite."""
     store = EvidenceStore.model_validate(store.model_dump())  # entree = contenu valide uniquement
     fraud = store.fraud
+    path: list[RuleStep] = []
     base = {"claim_id": store.claim_id, "fraud_score": fraud.score, "fraud_signals": fraud.signals,
-            "errors": list(store.errors)}
+            "errors": list(store.errors), "rule_path": path}
+
+    def step(rule: int, label: str, triggered: bool, detail: str = "") -> None:
+        path.append(RuleStep(rule=rule, label=label, triggered=triggered, detail=detail))
 
     type_ev = _one(store, "incident_type")
     cov_ev = _one(store, "policy_coverage")
@@ -64,71 +90,101 @@ def decide(store: EvidenceStore) -> Decision:
     damage_imgs = [e for e in store.find(field="image_damage") if e.attributes.get("damage_visible")]
     issue_codes = {s.code for s in fraud.details}
     period_issue = any(i.startswith("[outside_policy_period]") for i in store.consistency.issues)
+    missing = missing_evidence(store)
+    incident_type = type_ev.attributes["incident_type"] if type_ev else None
+    required = REQUIRED.get(incident_type or "", ["description"])
+    completeness = (len(required) - len([m for m in missing if m in required])) / len(required)
 
     # 1. Garantie absente pour ce type de sinistre.
+    label1 = "Le type de sinistre est couvert par la police"
     if type_ev and cov_ev and type_ev.confidence >= MIN_AUTO_CONFIDENCE:
-        incident_type = type_ev.attributes["incident_type"]
         needed = COVERAGE_FOR_TYPE.get(incident_type)
         if needed is None or needed not in cov_ev.attributes["coverage"]:
+            step(1, label1, True, f"'{incident_type}' absent des garanties {cov_ev.attributes['coverage']}")
             cites = _ids(type_ev, cov_ev)
             reason = f"le type de sinistre '{incident_type}' n'est couvert par aucune garantie de la police"
             if incident_type == "mechanical_failure":
                 cites += _clause(store, "C-02")
                 reason = "une panne mecanique sans collision assuree est exclue (clause C-02)"
+            conf, parts = _confidence(1.0, _extraction([type_ev, cov_ev]), 1.0)
             return Decision(**base, decision="not_covered", route="automatic", fraud_risk=risk_level(fraud.score),
-                            citations=cites, confidence=round(min(type_ev.confidence, cov_ev.confidence), 2),
-                            needs_human_review=False,
-                            explanation=f"Non couvert : {reason}.")
+                            citations=cites, confidence=conf, confidence_breakdown=parts,
+                            needs_human_review=False, explanation=f"Non couvert : {reason}.")
+        step(1, label1, False, f"'{incident_type}' -> garantie {needed} presente")
+    else:
+        step(1, label1, False, "type de sinistre ou garanties non etablis avec assez de confiance")
 
     # 2. Hors periode de validite.
+    label2 = "Le sinistre est dans la periode de validite (C-01)"
     if period_issue and date_ev and period_ev:
+        step(2, label2, True, f"{date_ev.attributes['incident_date']} hors "
+                              f"{period_ev.attributes['effective_from']} - {period_ev.attributes['effective_to']}")
+        conf, parts = _confidence(1.0, _extraction([date_ev, period_ev]), 1.0)
         return Decision(**base, decision="not_covered", route="automatic", fraud_risk=risk_level(fraud.score),
-                        citations=_ids(date_ev, period_ev) + _clause(store, "C-01"), confidence=0.95,
-                        needs_human_review=False,
+                        citations=_ids(date_ev, period_ev) + _clause(store, "C-01"), confidence=conf,
+                        confidence_breakdown=parts, needs_human_review=False,
                         explanation="Non couvert : le sinistre est survenu hors de la periode de validite "
                                     "de la police (clause C-01).")
+    step(2, label2, False, "date dans la periode" if date_ev and period_ev else "date ou periode inconnue")
 
     # 3. Pieces illisibles ou manquantes : on n'invente pas de conclusion.
+    label3 = "Toutes les pieces exigees sont presentes et lisibles (C-03)"
     blocking = [e for e in store.errors if e.code in BLOCKING]
-    missing = missing_evidence(store)
     if blocking or missing:
         problems = [PIECE_LABELS.get(m, m) + " manquant(e)" for m in missing]
         problems += [f"{e.message}" for e in blocking]
+        step(3, label3, True, "; ".join(problems))
         present = _ids(_one(store, "description"), date_ev, type_ev)
+        conf, parts = _confidence(completeness, _extraction([_one(store, "description"), date_ev, type_ev]), 1.0)
         return Decision(**base, decision="undetermined", route="human_review", fraud_risk="unknown",
-                        citations=present + _clause(store, "C-03"), confidence=0.5, needs_human_review=True,
+                        citations=present + _clause(store, "C-03"), confidence=conf, confidence_breakdown=parts,
+                        needs_human_review=True,
                         explanation="Revue humaine : " + "; ".join(problems) + ". Une piece manquante ne prouve "
                                     "pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue.")
+    step(3, label3, False, "dossier complet")
 
     signal_ids = sorted({i for s in fraud.details for i in s.evidence_ids})
+    signal_evs = [store.get(i) for i in signal_ids]
 
     # 4. Contradictions materielles ou risque eleve.
-    if store.consistency.status == "inconsistent" or fraud.score >= REVIEW_THRESHOLD:
+    label4 = f"Contradiction materielle ou score de fraude >= {review_threshold} (C-04)"
+    if store.consistency.status == "inconsistent" or fraud.score >= review_threshold:
+        step(4, label4, True, f"score {fraud.score:.2f}, signaux : {', '.join(sorted(issue_codes))}")
+        conf, parts = _confidence(completeness, _extraction(signal_evs), max(fraud.score, 0.5))
         return Decision(**base, decision="undetermined", route="fraud_review", fraud_risk=risk_level(fraud.score),
                         citations=signal_ids + _clause(store, "C-01") + _clause(store, "C-04"),
-                        confidence=round(fraud.score, 2), needs_human_review=True,
+                        confidence=conf, confidence_breakdown=parts, needs_human_review=True,
                         explanation="Revue fraude : contradictions materielles entre les pieces "
                                     f"({', '.join(sorted(issue_codes))}). Ces signaux ne constituent pas "
                                     "une preuve de fraude (clause C-04) ; un gestionnaire doit verifier.")
+    step(4, label4, False, f"score {fraud.score:.2f}, aucune contradiction materielle")
 
     # 5. Doute faible.
-    if store.consistency.status == "ambiguous" or fraud.score >= 0.3:
+    label5 = f"Doute faible : dossier ambigu ou score >= {doubt_threshold}"
+    if store.consistency.status == "ambiguous" or fraud.score >= doubt_threshold:
+        step(5, label5, True, ", ".join(sorted(issue_codes)) or "dossier ambigu")
+        conf, parts = _confidence(completeness, _extraction(signal_evs), 0.6)
         return Decision(**base, decision="undetermined", route="human_review", fraud_risk=risk_level(fraud.score),
-                        citations=signal_ids + _clause(store, "C-01"), confidence=0.6, needs_human_review=True,
+                        citations=signal_ids + _clause(store, "C-01"), confidence=conf, confidence_breakdown=parts,
+                        needs_human_review=True,
                         explanation="Revue humaine : le dommage n'est pas clairement coherent avec l'evenement "
                                     f"declare ({', '.join(sorted(issue_codes)) or 'dossier ambigu'}), condition "
                                     "de la clause C-01.")
+    step(5, label5, False, "aucun doute")
 
     # 6. Couvert.
     deductible = ded_ev.attributes["deductible_eur"] if ded_ev else 0
     amount = estimate_ev.attributes["amount_eur"]
     eligible = max(0.0, amount - deductible)
     cited = [date_ev, estimate_ev, cov_ev, ded_ev, period_ev, *damage_imgs[:1]]
-    confidence = min(e.confidence for e in cited if e is not None) * (1 - fraud.score)
+    extraction = min(e.confidence for e in cited if e is not None)
+    confidence, parts = _confidence(completeness, extraction, 1 - fraud.score)
+    step(6, "Couvert : montant eligible = devis - franchise (C-01, C-05)", True,
+         f"{amount:g} - {deductible:g} = {eligible:g} EUR")
     decision = Decision(**base, decision="covered", route="automatic", fraud_risk=risk_level(fraud.score),
                         eligible_amount_eur=eligible,
                         citations=_ids(*cited) + _clause(store, "C-01") + _clause(store, "C-05"),
-                        confidence=round(confidence, 2), needs_human_review=False,
+                        confidence=confidence, confidence_breakdown=parts, needs_human_review=False,
                         explanation=f"Collision couverte. Montant eligible = devis {amount:g} EUR - franchise "
                                     f"{deductible:g} EUR = {eligible:g} EUR (clauses C-01 et C-05).")
     if confidence < MIN_AUTO_CONFIDENCE:

@@ -1,0 +1,969 @@
+{
+  "summary": {
+    "dataset": "eval-holdout",
+    "n_claims": 22,
+    "n_labelled": 22,
+    "decision_accuracy": 0.955,
+    "route_accuracy": 0.955,
+    "decision_and_route_accuracy": 0.955,
+    "fraud_risk_accuracy": 0.882,
+    "eligible_amount_exact": 1.0,
+    "human_review_rate": 0.409,
+    "expected_human_review_rate": 0.455,
+    "abstention_rate": 0.409,
+    "required_citation_recall": 1.0,
+    "invalid_citation_rate": 0.0,
+    "decisions_without_citation": 0,
+    "routing": {
+      "automatic": {
+        "precision": 0.923,
+        "recall": 1.0,
+        "f1": 0.96,
+        "tp": 12,
+        "fp": 1,
+        "fn": 0
+      },
+      "human_review": {
+        "precision": 1.0,
+        "recall": 0.833,
+        "f1": 0.909,
+        "tp": 5,
+        "fp": 0,
+        "fn": 1
+      },
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "route_confusion_matrix": {
+      "automatic": {
+        "automatic": 12,
+        "human_review": 0,
+        "fraud_review": 0
+      },
+      "human_review": {
+        "automatic": 1,
+        "human_review": 5,
+        "fraud_review": 0
+      },
+      "fraud_review": {
+        "automatic": 0,
+        "human_review": 0,
+        "fraud_review": 4
+      }
+    },
+    "fraud_review_detection": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0
+    },
+    "fraud_false_positives": [],
+    "fraud_false_negatives": [],
+    "wrong_cases": [
+      "CLM-HO-022"
+    ],
+    "latency_ms": {
+      "p50": 10.548,
+      "p95": 16.101,
+      "mean": 11.262,
+      "sequential_p50": 9.927,
+      "repeats_per_claim": 15,
+      "by_stage_mean": {
+        "intake": 0.457,
+        "agents": 30.175,
+        "policy_history": 0.136,
+        "consistency_fraud": 0.59,
+        "contract": 4.149,
+        "schema": 3.362,
+        "arbiter": 0.885
+      }
+    },
+    "errors_by_stage": {
+      "document_agent:extraction_failed": 1,
+      "intake:invalid_input": 1
+    },
+    "estimated_cost_eur_per_claim": 0.0,
+    "cost_note": "Execution 100 % locale (aucun appel API payant). Cout = temps CPU negligeable."
+  },
+  "sensitivity": [
+    {
+      "review_threshold": 0.3,
+      "doubt_threshold": 0.2,
+      "route_accuracy": 0.955,
+      "human_review_rate": 0.409,
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "current": false
+    },
+    {
+      "review_threshold": 0.4,
+      "doubt_threshold": 0.2,
+      "route_accuracy": 0.955,
+      "human_review_rate": 0.409,
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "current": false
+    },
+    {
+      "review_threshold": 0.4,
+      "doubt_threshold": 0.3,
+      "route_accuracy": 0.955,
+      "human_review_rate": 0.409,
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "current": false
+    },
+    {
+      "review_threshold": 0.5,
+      "doubt_threshold": 0.2,
+      "route_accuracy": 0.955,
+      "human_review_rate": 0.409,
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "current": false
+    },
+    {
+      "review_threshold": 0.5,
+      "doubt_threshold": 0.3,
+      "route_accuracy": 0.955,
+      "human_review_rate": 0.409,
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "current": true
+    },
+    {
+      "review_threshold": 0.5,
+      "doubt_threshold": 0.4,
+      "route_accuracy": 0.955,
+      "human_review_rate": 0.409,
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "current": false
+    },
+    {
+      "review_threshold": 0.6,
+      "doubt_threshold": 0.2,
+      "route_accuracy": 0.955,
+      "human_review_rate": 0.409,
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "current": false
+    },
+    {
+      "review_threshold": 0.6,
+      "doubt_threshold": 0.3,
+      "route_accuracy": 0.955,
+      "human_review_rate": 0.409,
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "current": false
+    },
+    {
+      "review_threshold": 0.6,
+      "doubt_threshold": 0.4,
+      "route_accuracy": 0.955,
+      "human_review_rate": 0.409,
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "current": false
+    },
+    {
+      "review_threshold": 0.7,
+      "doubt_threshold": 0.2,
+      "route_accuracy": 0.955,
+      "human_review_rate": 0.409,
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "current": false
+    },
+    {
+      "review_threshold": 0.7,
+      "doubt_threshold": 0.3,
+      "route_accuracy": 0.955,
+      "human_review_rate": 0.409,
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "current": false
+    },
+    {
+      "review_threshold": 0.7,
+      "doubt_threshold": 0.4,
+      "route_accuracy": 0.955,
+      "human_review_rate": 0.409,
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "current": false
+    }
+  ],
+  "score_curve": [
+    {
+      "threshold": 0.1,
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1": 0.889,
+      "tp": 4,
+      "fp": 1,
+      "fn": 0,
+      "flagged_rate": 0.294
+    },
+    {
+      "threshold": 0.2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "flagged_rate": 0.235
+    },
+    {
+      "threshold": 0.3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "flagged_rate": 0.235
+    },
+    {
+      "threshold": 0.4,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.857,
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "flagged_rate": 0.176
+    },
+    {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1": 0.4,
+      "tp": 1,
+      "fp": 0,
+      "fn": 3,
+      "flagged_rate": 0.059
+    },
+    {
+      "threshold": 0.6,
+      "precision": null,
+      "recall": 0.0,
+      "f1": null,
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "flagged_rate": 0.0
+    },
+    {
+      "threshold": 0.7,
+      "precision": null,
+      "recall": 0.0,
+      "f1": null,
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "flagged_rate": 0.0
+    },
+    {
+      "threshold": 0.8,
+      "precision": null,
+      "recall": 0.0,
+      "f1": null,
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "flagged_rate": 0.0
+    }
+  ],
+  "cases": [
+    {
+      "claim_id": "CLM-HO-001",
+      "scenario": "clean collision",
+      "expected_decision": "covered",
+      "decision": "covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "confidence": 0.9,
+      "expected_eligible_amount_eur": 1120,
+      "eligible_amount_eur": 1120.0,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 16.101,
+      "explanation": "Collision couverte. Montant eligible = devis 1420 EUR - franchise 300 EUR = 1120 EUR (clauses C-01 et C-05)."
+    },
+    {
+      "claim_id": "CLM-HO-002",
+      "scenario": "clean collision, European amount format",
+      "expected_decision": "covered",
+      "decision": "covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "confidence": 0.9,
+      "expected_eligible_amount_eur": 1840,
+      "eligible_amount_eur": 1840.0,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 16.323,
+      "explanation": "Collision couverte. Montant eligible = devis 2340 EUR - franchise 500 EUR = 1840 EUR (clauses C-01 et C-05)."
+    },
+    {
+      "claim_id": "CLM-HO-003",
+      "scenario": "clean collision, estimate with HT/TVA/TTC lines",
+      "expected_decision": "covered",
+      "decision": "covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "confidence": 0.9,
+      "expected_eligible_amount_eur": 1400,
+      "eligible_amount_eur": 1400.0,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 13.317,
+      "explanation": "Collision couverte. Montant eligible = devis 1800 EUR - franchise 400 EUR = 1400 EUR (clauses C-01 et C-05)."
+    },
+    {
+      "claim_id": "CLM-HO-004",
+      "scenario": "clean front collision, new photo",
+      "expected_decision": "covered",
+      "decision": "covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "confidence": 0.9,
+      "expected_eligible_amount_eur": 2300,
+      "eligible_amount_eur": 2300.0,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 15.406,
+      "explanation": "Collision couverte. Montant eligible = devis 3050 EUR - franchise 750 EUR = 2300 EUR (clauses C-01 et C-05)."
+    },
+    {
+      "claim_id": "CLM-HO-005",
+      "scenario": "tricky: estimate 7.5% above declared amount, still acceptable",
+      "expected_decision": "covered",
+      "decision": "covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "confidence": 0.9,
+      "expected_eligible_amount_eur": 1850,
+      "eligible_amount_eur": 1850.0,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 14.162,
+      "explanation": "Collision couverte. Montant eligible = devis 2150 EUR - franchise 300 EUR = 1850 EUR (clauses C-01 et C-05)."
+    },
+    {
+      "claim_id": "CLM-HO-006",
+      "scenario": "missing repair estimate",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "fraud_risk": "unknown",
+      "fraud_score": 0.0,
+      "confidence": 0.67,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-03"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 10.152,
+      "explanation": "Revue humaine : devis de reparation manquant(e). Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
+    },
+    {
+      "claim_id": "CLM-HO-007",
+      "scenario": "missing damage photo",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "fraud_risk": "unknown",
+      "fraud_score": 0.0,
+      "confidence": 0.67,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-03"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 9.348,
+      "explanation": "Revue humaine : photo du dommage manquant(e). Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
+    },
+    {
+      "claim_id": "CLM-HO-008",
+      "scenario": "no attachment at all",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "fraud_risk": "unknown",
+      "fraud_score": 0.0,
+      "confidence": 0.33,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-03"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 9.344,
+      "explanation": "Revue humaine : devis de reparation manquant(e); photo du dommage manquant(e). Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
+    },
+    {
+      "claim_id": "CLM-HO-009",
+      "scenario": "estimate dated 7 days BEFORE the incident",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "fraud_review",
+      "route": "fraud_review",
+      "expected_fraud_risk": "medium",
+      "fraud_risk": "medium",
+      "fraud_score": 0.45,
+      "confidence": 0.49,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "Le devis (2026-10-02) est anterieur a la date du sinistre declaree (2026-10-09)."
+      ],
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 12.738,
+      "explanation": "Revue fraude : contradictions materielles entre les pieces (estimate_before_incident). Ces signaux ne constituent pas une preuve de fraude (clause C-04) ; un gestionnaire doit verifier."
+    },
+    {
+      "claim_id": "CLM-HO-010",
+      "scenario": "estimate 3.8x the declared amount, light damage described",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "fraud_review",
+      "route": "fraud_review",
+      "expected_fraud_risk": "high",
+      "fraud_risk": "medium",
+      "fraud_score": 0.45,
+      "confidence": 0.49,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "Montant declare 2100 EUR contre 7900 EUR au devis (ecart 73%)."
+      ],
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 12.12,
+      "explanation": "Revue fraude : contradictions materielles entre les pieces (amount_mismatch_x2). Ces signaux ne constituent pas une preuve de fraude (clause C-04) ; un gestionnaire doit verifier."
+    },
+    {
+      "claim_id": "CLM-HO-011",
+      "scenario": "photo shows left door damage, declaration and estimate say rear",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "fraud_review",
+      "route": "fraud_review",
+      "expected_fraud_risk": "medium",
+      "fraud_risk": "medium",
+      "fraud_score": 0.35,
+      "confidence": 0.45,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "La photo montre un dommage ['front', 'left', 'side'], la declaration parle de ['rear']."
+      ],
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 9.601,
+      "explanation": "Revue fraude : contradictions materielles entre les pieces (image_zone_mismatch). Ces signaux ne constituent pas une preuve de fraude (clause C-04) ; un gestionnaire doit verifier."
+    },
+    {
+      "claim_id": "CLM-HO-012",
+      "scenario": "photo identical to one already paid in claim CLM-2025-118 (history)",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "fraud_review",
+      "route": "fraud_review",
+      "expected_fraud_risk": "medium",
+      "fraud_risk": "medium",
+      "fraud_score": 0.5,
+      "confidence": 0.45,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "La photo docs/photo-door-ho012.svg a deja ete presentee dans le dossier CLM-2025-118 (copie exacte (sha256))."
+      ],
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 15.009,
+      "explanation": "Revue fraude : contradictions materielles entre les pieces (photo_reused). Ces signaux ne constituent pas une preuve de fraude (clause C-04) ; un gestionnaire doit verifier."
+    },
+    {
+      "claim_id": "CLM-HO-013",
+      "scenario": "mechanical failure exclusion",
+      "expected_decision": "not_covered",
+      "decision": "not_covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "confidence": 1.0,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-02"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 9.169,
+      "explanation": "Non couvert : une panne mecanique sans collision assuree est exclue (clause C-02)."
+    },
+    {
+      "claim_id": "CLM-HO-014",
+      "scenario": "glass damage, policy covers collision only",
+      "expected_decision": "not_covered",
+      "decision": "not_covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "confidence": 1.0,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 7.786,
+      "explanation": "Non couvert : le type de sinistre 'glass' n'est couvert par aucune garantie de la police."
+    },
+    {
+      "claim_id": "CLM-HO-015",
+      "scenario": "theft, policy covers third-party liability only",
+      "expected_decision": "not_covered",
+      "decision": "not_covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "confidence": 1.0,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "Circonstances peu verifiables dans la description (overnight).",
+        "Montant declare eleve (> 5000 EUR).",
+        "Aucune garantie applicable : pas de paiement en jeu, risque ramene a 0."
+      ],
+      "required_citations": [],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 5.411,
+      "explanation": "Non couvert : le type de sinistre 'theft' n'est couvert par aucune garantie de la police."
+    },
+    {
+      "claim_id": "CLM-HO-016",
+      "scenario": "incident before policy start (2026-06-01)",
+      "expected_decision": "not_covered",
+      "decision": "not_covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "confidence": 1.0,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-01"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 11.483,
+      "explanation": "Non couvert : le sinistre est survenu hors de la periode de validite de la police (clause C-01)."
+    },
+    {
+      "claim_id": "CLM-HO-017",
+      "scenario": "incident after policy end (2026-09-30)",
+      "expected_decision": "not_covered",
+      "decision": "not_covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "confidence": 1.0,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-01"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 10.102,
+      "explanation": "Non couvert : le sinistre est survenu hors de la periode de validite de la police (clause C-01)."
+    },
+    {
+      "claim_id": "CLM-HO-018",
+      "scenario": "unreadable estimate file",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "fraud_risk": "unknown",
+      "fraud_score": 0.0,
+      "confidence": 0.67,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-03"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [
+        "extraction_failed@document_agent"
+      ],
+      "latency_ms": 9.344,
+      "explanation": "Revue humaine : devis de reparation manquant(e); Montant du devis introuvable.. Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
+    },
+    {
+      "claim_id": "CLM-HO-019",
+      "scenario": "unsupported estimate format (.docx)",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "fraud_risk": "unknown",
+      "fraud_score": 0.0,
+      "confidence": 0.67,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": null,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-03"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [
+        "invalid_input@intake"
+      ],
+      "latency_ms": 7.192,
+      "explanation": "Revue humaine : devis de reparation manquant(e); Type de fichier non supporte : docs/est-ho-019.docx.. Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
+    },
+    {
+      "claim_id": "CLM-HO-020",
+      "scenario": "late declaration (84 days) - the contract sets no deadline",
+      "expected_decision": "covered",
+      "decision": "covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.15,
+      "confidence": 0.77,
+      "expected_eligible_amount_eur": 800,
+      "eligible_amount_eur": 800.0,
+      "fraud_signals": [
+        "Declaration 84 jours apres le sinistre."
+      ],
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 10.548,
+      "explanation": "Collision couverte. Montant eligible = devis 1100 EUR - franchise 300 EUR = 800 EUR (clauses C-01 et C-05)."
+    },
+    {
+      "claim_id": "CLM-HO-021",
+      "scenario": "clean collision, real PDF estimate",
+      "expected_decision": "covered",
+      "decision": "covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "confidence": 0.9,
+      "expected_eligible_amount_eur": 1560,
+      "eligible_amount_eur": 1560.0,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 11.628,
+      "explanation": "Collision couverte. Montant eligible = devis 1960 EUR - franchise 400 EUR = 1560 EUR (clauses C-01 et C-05)."
+    },
+    {
+      "claim_id": "CLM-HO-022",
+      "scenario": "borderline: estimate 15% above declared amount - doubtful, needs a human",
+      "expected_decision": "undetermined",
+      "decision": "covered",
+      "expected_route": "human_review",
+      "route": "automatic",
+      "expected_fraud_risk": "medium",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "confidence": 0.9,
+      "expected_eligible_amount_eur": null,
+      "eligible_amount_eur": 1225.0,
+      "fraud_signals": [
+        "Aucun indice de fraude detecte."
+      ],
+      "required_citations": [
+        "C-01"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "errors": [],
+      "latency_ms": 11.491,
+      "explanation": "Collision couverte. Montant eligible = devis 1725 EUR - franchise 500 EUR = 1225 EUR (clauses C-01 et C-05)."
+    }
+  ]
+}

@@ -101,6 +101,29 @@ def audit(store: EvidenceStore) -> tuple[Consistency, list[Issue], list[str]]:
         issues.append(Issue(
             "damage_not_visible", "weak", "Aucune image ne montre le dommage declare.",
             [desc.evidence_id] + [i.evidence_id for i in images]))
+    # 3b. La zone endommagee vue sur la photo doit recouper la zone declaree.
+    #     Contradiction materielle (C-04) si la lecture de l'image est fiable.
+    for img in images:
+        img_zones = set(img.attributes.get("zones", []))
+        if img.attributes.get("damage_visible") and declared_zones and img_zones and not declared_zones & img_zones:
+            issues.append(Issue(
+                "image_zone_mismatch", "strong" if img.confidence >= 0.75 else "weak",
+                f"La photo montre un dommage {sorted(img_zones)}, la declaration parle de {sorted(declared_zones)}.",
+                [desc.evidence_id, img.evidence_id]))
+
+    # 3c. Photo deja presentee dans un dossier anterieur (historique) / prise avant le sinistre (EXIF).
+    for reused in store.find(field="image_reused"):
+        issues.append(Issue(
+            "photo_reused", "strong", reused.claim,
+            [reused.evidence_id, reused.attributes["image_evidence"]]))
+    for img in store.find(field="image_damage") + store.find(field="image_checks"):
+        shot = _d(img.attributes.get("exif_date"))
+        if shot and inc_date and shot < inc_date:
+            issues.append(Issue(
+                "photo_before_incident", "strong",
+                f"La photo a ete prise le {shot} (EXIF), avant le sinistre declare ({inc_date}).",
+                [img.evidence_id, inc_date_ev.evidence_id]))
+
     for img in images:
         if img.confidence < 0.6:
             issues.append(Issue(

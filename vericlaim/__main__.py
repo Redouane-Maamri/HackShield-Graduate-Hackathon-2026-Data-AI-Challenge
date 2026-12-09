@@ -3,6 +3,8 @@
     python -m vericlaim run data/synthetic-dataset/claims.json
     python -m vericlaim evaluate data/synthetic-dataset
     python -m vericlaim run data/sample-claim/claim.json
+    python -m vericlaim metrics            # les deux jeux + toutes les metriques du rapport
+    python -m vericlaim serve              # API + interface web (http://localhost:8000)
 """
 
 from __future__ import annotations
@@ -12,6 +14,7 @@ import json
 from pathlib import Path
 
 from vericlaim.contract import ClauseRetriever, load_clauses
+from vericlaim.history import HistoryIndex
 from vericlaim.intake import load_claims, load_policies
 from vericlaim.pipeline import process_claim
 
@@ -24,9 +27,10 @@ def run_file(claims_path: Path, policies_path: Path | None, contract_path: Path,
     policies_path = policies_path or (claims_path.parent / "policies.json")
     policies = load_policies(policies_path if policies_path.exists() else DEFAULT_POLICIES)
     retriever = ClauseRetriever(load_clauses(contract_path))
+    history = HistoryIndex.load(claims_path.parent / "history.json")
     results = []
     for raw in load_claims(claims_path):
-        store, decision = process_claim(raw, claims_path.parent, policies, retriever)
+        store, decision = process_claim(raw, claims_path.parent, policies, retriever, history)
         results.append((store, decision))
         if out_dir:
             out_dir.mkdir(parents=True, exist_ok=True)
@@ -52,7 +56,30 @@ def main() -> None:
     p_eval.add_argument("dataset_dir", type=Path)
     p_eval.add_argument("--contract", type=Path, default=DEFAULT_CONTRACT)
     p_eval.add_argument("--out", type=Path, default=ROOT / "results")
+    p_met = sub.add_parser("metrics", help="evaluer synthetic-dataset ET eval-holdout (toutes les metriques)")
+    p_met.add_argument("--out", type=Path, default=ROOT / "results")
+    p_srv = sub.add_parser("serve", help="lancer l'API et l'interface web")
+    p_srv.add_argument("--port", type=int, default=8000)
+    p_srv.add_argument("--host", default="127.0.0.1")
     args = parser.parse_args()
+
+    if args.cmd == "serve":
+        import uvicorn
+
+        print(f"VeriClaim : http://{args.host}:{args.port}")
+        uvicorn.run("api:app", host=args.host, port=args.port, app_dir=str(ROOT))
+        return
+    if args.cmd == "metrics":
+        from vericlaim.evaluate import evaluate_dir
+
+        for name in ["synthetic-dataset", "eval-holdout"]:
+            s = evaluate_dir(ROOT / "data" / name, DEFAULT_CONTRACT, args.out)["summary"]
+            fr = s["fraud_review_detection"]
+            print(f"{name:18} decision+route {s['decision_and_route_accuracy']}  revue {s['human_review_rate']}  "
+                  f"fraude P/R/F1 {fr['precision']}/{fr['recall']}/{fr['f1']}  p50 {s['latency_ms']['p50']} ms  "
+                  f"erreurs {s['wrong_cases'] or '-'}")
+        print(f"\nRapports : {args.out}/metrics-*.md")
+        return
 
     if args.cmd == "run":
         for _, d in run_file(args.claims, args.policies, args.contract, args.out):
