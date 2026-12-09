@@ -1,0 +1,36 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [
+    "Aucun indice de fraude detecte."
+  ],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-pdf-repair-estimate-amount",
+    "ev-policy-coverage",
+    "ev-policy-deductible",
+    "ev-policy-period",
+    "ev-image-damage-left-side",
+    "C-01",
+    "ev-contract-c-01",
+    "C-05",
+    "ev-contract-c-05"
+  ],
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "explanation": "Collision couverte. Montant eligible = devis 1850 EUR - franchise 300 EUR = 1550 EUR (clauses C-01 et C-05).",
+  "errors": [],
+  "timings_ms": {
+    "intake": 0.08,
+    "agents": 1.67,
+    "policy": 0.01,
+    "consistency_fraud": 0.16,
+    "contract": 2.12,
+    "arbiter": 4.71,
+    "total": 8.75
+  }
+}

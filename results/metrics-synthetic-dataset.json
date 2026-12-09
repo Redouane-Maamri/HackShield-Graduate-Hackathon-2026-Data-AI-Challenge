@@ -1,0 +1,151 @@
+{
+  "summary": {
+    "dataset": "synthetic-dataset",
+    "n_claims": 4,
+    "n_labelled": 4,
+    "decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "decision_and_route_accuracy": 1.0,
+    "fraud_risk_accuracy": 1.0,
+    "human_review_rate": 0.5,
+    "expected_human_review_rate": 0.5,
+    "required_citation_recall": 1.0,
+    "invalid_citation_rate": 0.0,
+    "decisions_without_citation": 0,
+    "routing": {
+      "automatic": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "human_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "fraud_review": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "route_confusion_matrix": {
+      "automatic": {
+        "automatic": 2,
+        "human_review": 0,
+        "fraud_review": 0
+      },
+      "human_review": {
+        "automatic": 0,
+        "human_review": 1,
+        "fraud_review": 0
+      },
+      "fraud_review": {
+        "automatic": 0,
+        "human_review": 0,
+        "fraud_review": 1
+      }
+    },
+    "fraud_review_detection": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "latency_ms": {
+      "mean": 5.095,
+      "p95": 5.45,
+      "repeats_per_claim": 20
+    },
+    "errors_by_stage": {},
+    "estimated_cost_eur_per_claim": 0.0,
+    "cost_note": "Execution 100 % locale (aucun appel API payant). Cout = temps CPU negligeable."
+  },
+  "cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "expected_decision": "covered",
+      "decision": "covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "explanation": "Collision couverte. Montant eligible = devis 1850 EUR - franchise 300 EUR = 1550 EUR (clauses C-01 et C-05)."
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "human_review",
+      "route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "fraud_risk": "unknown",
+      "fraud_score": 0.2,
+      "required_citations": [
+        "C-03"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "explanation": "Revue humaine : devis de reparation manquant(e). Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "expected_decision": "undetermined",
+      "decision": "undetermined",
+      "expected_route": "fraud_review",
+      "route": "fraud_review",
+      "expected_fraud_risk": "high",
+      "fraud_risk": "high",
+      "fraud_score": 0.769,
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "explanation": "Revue fraude : contradictions materielles entre les pieces (amount_mismatch_x2, estimate_before_incident, high_amount, vague_circumstances). Ces signaux ne constituent pas une preuve de fraude (clause C-04) ; un gestionnaire doit verifier."
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "expected_decision": "not_covered",
+      "decision": "not_covered",
+      "expected_route": "automatic",
+      "route": "automatic",
+      "expected_fraud_risk": "low",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "required_citations": [
+        "C-02"
+      ],
+      "missing_citations": [],
+      "invalid_citations": [],
+      "citation_rejected": false,
+      "has_citation": true,
+      "explanation": "Non couvert : une panne mecanique sans collision assuree est exclue (clause C-02)."
+    }
+  ]
+}
