@@ -1,0 +1,9 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H002
+Garage: Atelier fictif Atlas
+Vehicule: modele fictif VC-12
+Zone: portiere avant gauche et aile avant gauche
+Main d'oeuvre: 980,00 EUR
+Pieces: 1 360,00 EUR
+Montant total TTC: 2 340,00 EUR
+Date du devis: 2026-10-06

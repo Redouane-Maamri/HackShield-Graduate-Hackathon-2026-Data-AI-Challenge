@@ -1,0 +1,7 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H001
+Garage: Carrosserie fictive du Port
+Vehicule: modele fictif VC-11
+Zone: portiere avant gauche
+Montant total TTC: 1420 EUR
+Date du devis: 2026-09-03

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H017
+Vehicule: modele fictif VC-27
+Zone: pare-chocs arriere
+Montant total TTC: 1320 EUR
+Date du devis: 2026-10-24

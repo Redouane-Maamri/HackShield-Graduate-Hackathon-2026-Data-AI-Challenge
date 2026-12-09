@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H003
+Vehicule: modele fictif VC-13
+Zone: pare-chocs arriere
+Total HT: 1 500,00 EUR
+TVA 20%: 300,00 EUR
+Total TTC: 1 800,00 EUR
+Date du devis: 2026-08-12

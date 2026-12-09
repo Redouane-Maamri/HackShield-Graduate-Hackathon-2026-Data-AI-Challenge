@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H013
+Vehicule: modele fictif VC-23
+Zone: moteur - remplacement du turbocompresseur
+Montant total TTC: 2780 EUR
+Date du devis: 2026-10-29

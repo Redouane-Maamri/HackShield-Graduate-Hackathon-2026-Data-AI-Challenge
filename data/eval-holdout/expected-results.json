@@ -1,0 +1,236 @@
+[
+  {
+    "claim_id": "CLM-HO-001",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "scenario": "clean collision",
+    "eligible_amount_eur": 1120
+  },
+  {
+    "claim_id": "CLM-HO-002",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "scenario": "clean collision, European amount format",
+    "eligible_amount_eur": 1840
+  },
+  {
+    "claim_id": "CLM-HO-003",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "scenario": "clean collision, estimate with HT/TVA/TTC lines",
+    "eligible_amount_eur": 1400
+  },
+  {
+    "claim_id": "CLM-HO-004",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "scenario": "clean front collision, new photo",
+    "eligible_amount_eur": 2300
+  },
+  {
+    "claim_id": "CLM-HO-005",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "scenario": "tricky: estimate 7.5% above declared amount, still acceptable",
+    "eligible_amount_eur": 1850
+  },
+  {
+    "claim_id": "CLM-HO-006",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "scenario": "missing repair estimate"
+  },
+  {
+    "claim_id": "CLM-HO-007",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "scenario": "missing damage photo"
+  },
+  {
+    "claim_id": "CLM-HO-008",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "scenario": "no attachment at all"
+  },
+  {
+    "claim_id": "CLM-HO-009",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "scenario": "estimate dated 7 days BEFORE the incident"
+  },
+  {
+    "claim_id": "CLM-HO-010",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "scenario": "estimate 3.8x the declared amount, light damage described"
+  },
+  {
+    "claim_id": "CLM-HO-011",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "scenario": "photo shows left door damage, declaration and estimate say rear"
+  },
+  {
+    "claim_id": "CLM-HO-012",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "scenario": "photo identical to one already paid in claim CLM-2025-118 (history)"
+  },
+  {
+    "claim_id": "CLM-HO-013",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "scenario": "mechanical failure exclusion"
+  },
+  {
+    "claim_id": "CLM-HO-014",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [],
+    "scenario": "glass damage, policy covers collision only"
+  },
+  {
+    "claim_id": "CLM-HO-015",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [],
+    "scenario": "theft, policy covers third-party liability only"
+  },
+  {
+    "claim_id": "CLM-HO-016",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "scenario": "incident before policy start (2026-06-01)"
+  },
+  {
+    "claim_id": "CLM-HO-017",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01"
+    ],
+    "scenario": "incident after policy end (2026-09-30)"
+  },
+  {
+    "claim_id": "CLM-HO-018",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "scenario": "unreadable estimate file"
+  },
+  {
+    "claim_id": "CLM-HO-019",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "scenario": "unsupported estimate format (.docx)"
+  },
+  {
+    "claim_id": "CLM-HO-020",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "scenario": "late declaration (84 days) - the contract sets no deadline",
+    "eligible_amount_eur": 800
+  },
+  {
+    "claim_id": "CLM-HO-021",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "scenario": "clean collision, real PDF estimate",
+    "eligible_amount_eur": 1560
+  },
+  {
+    "claim_id": "CLM-HO-022",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "medium",
+    "required_citations": [
+      "C-01"
+    ],
+    "scenario": "borderline: estimate 15% above declared amount - doubtful, needs a human"
+  }
+]
