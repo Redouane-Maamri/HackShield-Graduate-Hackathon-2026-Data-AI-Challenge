@@ -130,3 +130,24 @@ def test_sample_claim_format_is_supported(run):
     raw = json.loads((SAMPLE / "claim.json").read_text())
     _, d = run(raw, base_dir=SAMPLE)
     assert d.decision == "covered" and d.eligible_amount_eur == 1550
+
+
+def test_theft_without_quote_goes_to_human_review_not_crash(run, workdir):
+    """Un vol n'a pas de devis de garage : aucun montant verifiable -> revue humaine (C-03), jamais de plantage."""
+    from vericlaim import quality
+    raw = make_claim(incident={"type": "theft", "description": "Vehicule vole devant le domicile la nuit."},
+                     estimated_amount_eur=15000, attachments=[])
+    store, d = run(raw, base_dir=workdir)
+    assert (d.decision, d.route, d.eligible_amount_eur) == ("undetermined", "human_review", None)
+    assert "C-03" in d.citations and ErrorCode.CITATION_INVALID not in codes(d)
+    assert quality.check_support(d, store)["supported"]
+
+
+def test_arbiter_failure_never_crashes_the_service(run, workdir, monkeypatch):
+    from vericlaim import arbiter
+
+    def broken(*_, **__):
+        raise KeyError("champ inattendu")
+    monkeypatch.setattr(arbiter, "decide", broken)
+    _, d = run(make_claim(), base_dir=workdir)
+    assert d.route == "human_review" and ErrorCode.NEEDS_HUMAN_REVIEW in codes(d)

@@ -138,7 +138,14 @@ def process_claim(raw: dict, base_dir: str | Path, policies: dict[str, Policy],
 
     # Arbitre aveugle : il ne recoit qu'une copie serialisee de l'EvidenceStore.
     blind_input = EvidenceStore.model_validate(payload)
-    decision = arbiter.enforce_citations(arbiter.decide(blind_input), store)
+    try:
+        decision = arbiter.enforce_citations(arbiter.decide(blind_input), store)
+    except Exception as exc:  # filet de securite : un cas non prevu part en revue, il ne fait jamais planter le service
+        store.errors.append(PipelineError(code=ErrorCode.NEEDS_HUMAN_REVIEW, stage="arbiter",
+                                          message=f"Cas non prevu par les regles ({type(exc).__name__}: {exc})."))
+        decision = _invalid_input_decision(claim.claim_id, store.errors)
+        decision.explanation = ("Revue humaine : cas non prevu par les regles de l'arbitre, aucune decision "
+                                "automatique. " + "; ".join(e.message for e in store.errors))
     lap("arbiter")
 
     decision.timings_ms = timings

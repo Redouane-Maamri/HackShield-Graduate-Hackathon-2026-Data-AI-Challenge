@@ -307,3 +307,17 @@ footer { max-width: 1760px; margin: 0 auto; padding: 0 2rem 2rem; font-size: .78
 .qbig { font-size: 1.6rem; font-weight: 600; margin-bottom: .5rem; }
 .qbig .small { font-size: .8rem; font-weight: 400; }
 .qgrid td.num, .qgrid th.num { white-space: nowrap; }
+
+/* Nouveau dossier (depot en ligne) */
+.newgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.newgrid > .panel-body + .panel-body { border-left: 1px solid var(--grey-200); }
+.newgrid textarea { resize: vertical; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.dropzone { display: block; border: 1.5px dashed var(--grey-300); border-radius: var(--radius); padding: 1.4rem 1rem; text-align: center; cursor: pointer; background: var(--white); line-height: 1.6; }
+.dropzone:hover, .dropzone.over, .dropzone:focus-visible { border-color: var(--blue); background: var(--blue-50); outline: none; }
+.filelist { list-style: none; padding: 0; margin: .8rem 0; display: grid; gap: .35rem; }
+.filelist li { display: flex; align-items: center; gap: .6rem; padding: .4rem .55rem; border: 1px solid var(--grey-200); border-radius: var(--radius); }
+.filelist li.muted { border: 0; padding-left: 0; }
+.filelist .mono { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ftag { font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; color: var(--blue); background: var(--blue-50); padding: .1rem .4rem; border-radius: 3px; }
+.linkbtn { border: 0; background: none; color: var(--no); cursor: pointer; font-size: .82rem; padding: 0; }

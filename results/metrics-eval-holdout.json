@@ -71,19 +71,19 @@
       "CLM-HO-022"
     ],
     "latency_ms": {
-      "p50": 1.553,
-      "p95": 1.662,
-      "mean": 1.502,
-      "sequential_p50": 1.469,
+      "p50": 1.656,
+      "p95": 2.132,
+      "mean": 1.626,
+      "sequential_p50": 1.571,
       "repeats_per_claim": 15,
       "by_stage_mean": {
-        "intake": 0.037,
-        "agents": 0.256,
+        "intake": 0.049,
+        "agents": 0.295,
         "policy_history": 0.019,
-        "consistency_fraud": 0.107,
-        "contract": 0.451,
-        "schema": 0.457,
-        "arbiter": 0.142
+        "consistency_fraud": 0.113,
+        "contract": 0.503,
+        "schema": 0.465,
+        "arbiter": 0.143
       }
     },
     "errors_by_stage": {
@@ -488,7 +488,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.648,
+      "latency_ms": 1.764,
       "explanation": "Collision couverte. Montant eligible = devis 1420 EUR - franchise 300 EUR = 1120 EUR (clauses C-01 et C-05)."
     },
     {
@@ -516,7 +516,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.585,
+      "latency_ms": 1.774,
       "explanation": "Collision couverte. Montant eligible = devis 2340 EUR - franchise 500 EUR = 1840 EUR (clauses C-01 et C-05)."
     },
     {
@@ -544,7 +544,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.601,
+      "latency_ms": 1.711,
       "explanation": "Collision couverte. Montant eligible = devis 1800 EUR - franchise 400 EUR = 1400 EUR (clauses C-01 et C-05)."
     },
     {
@@ -572,7 +572,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.542,
+      "latency_ms": 1.696,
       "explanation": "Collision couverte. Montant eligible = devis 3050 EUR - franchise 750 EUR = 2300 EUR (clauses C-01 et C-05)."
     },
     {
@@ -600,7 +600,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.546,
+      "latency_ms": 1.708,
       "explanation": "Collision couverte. Montant eligible = devis 2150 EUR - franchise 300 EUR = 1850 EUR (clauses C-01 et C-05)."
     },
     {
@@ -627,7 +627,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.325,
+      "latency_ms": 1.671,
       "explanation": "Revue humaine : devis de reparation manquant(e). Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
     },
     {
@@ -654,7 +654,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.352,
+      "latency_ms": 2.553,
       "explanation": "Revue humaine : photo du dommage manquant(e). Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
     },
     {
@@ -681,7 +681,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.01,
+      "latency_ms": 1.054,
       "explanation": "Revue humaine : devis de reparation manquant(e); photo du dommage manquant(e). Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
     },
     {
@@ -709,7 +709,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.652,
+      "latency_ms": 1.736,
       "explanation": "Revue fraude : contradictions materielles entre les pieces (estimate_before_incident). Ces signaux ne constituent pas une preuve de fraude (clause C-04) ; un gestionnaire doit verifier."
     },
     {
@@ -737,7 +737,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.627,
+      "latency_ms": 1.696,
       "explanation": "Revue fraude : contradictions materielles entre les pieces (amount_mismatch_x2). Ces signaux ne constituent pas une preuve de fraude (clause C-04) ; un gestionnaire doit verifier."
     },
     {
@@ -765,7 +765,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.624,
+      "latency_ms": 1.637,
       "explanation": "Revue fraude : contradictions materielles entre les pieces (image_zone_mismatch). Ces signaux ne constituent pas une preuve de fraude (clause C-04) ; un gestionnaire doit verifier."
     },
     {
@@ -793,7 +793,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.662,
+      "latency_ms": 1.75,
       "explanation": "Revue fraude : contradictions materielles entre les pieces (photo_reused). Ces signaux ne constituent pas une preuve de fraude (clause C-04) ; un gestionnaire doit verifier."
     },
     {
@@ -820,7 +820,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.285,
+      "latency_ms": 1.312,
       "explanation": "Non couvert : une panne mecanique sans collision assuree est exclue (clause C-02)."
     },
     {
@@ -845,7 +845,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.279,
+      "latency_ms": 1.273,
       "explanation": "Non couvert : le type de sinistre 'glass' n'est couvert par aucune garantie de la police."
     },
     {
@@ -872,7 +872,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 0.988,
+      "latency_ms": 1.052,
       "explanation": "Non couvert : le type de sinistre 'theft' n'est couvert par aucune garantie de la police."
     },
     {
@@ -899,7 +899,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.641,
+      "latency_ms": 1.656,
       "explanation": "Non couvert : le sinistre est survenu hors de la periode de validite de la police (clause C-01)."
     },
     {
@@ -926,7 +926,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.581,
+      "latency_ms": 1.602,
       "explanation": "Non couvert : le sinistre est survenu hors de la periode de validite de la police (clause C-01)."
     },
     {
@@ -955,7 +955,7 @@
       "errors": [
         "extraction_failed@document_agent"
       ],
-      "latency_ms": 1.472,
+      "latency_ms": 1.441,
       "explanation": "Revue humaine : devis de reparation manquant(e); Montant du devis introuvable.. Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
     },
     {
@@ -984,7 +984,7 @@
       "errors": [
         "invalid_input@intake"
       ],
-      "latency_ms": 1.388,
+      "latency_ms": 1.348,
       "explanation": "Revue humaine : devis de reparation manquant(e); Type de fichier non supporte : docs/est-ho-019.docx.. Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
     },
     {
@@ -1012,7 +1012,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.553,
+      "latency_ms": 1.568,
       "explanation": "Collision couverte. Montant eligible = devis 1100 EUR - franchise 300 EUR = 800 EUR (clauses C-01 et C-05)."
     },
     {
@@ -1040,7 +1040,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 2.126,
+      "latency_ms": 2.132,
       "explanation": "Collision couverte. Montant eligible = devis 1960 EUR - franchise 400 EUR = 1560 EUR (clauses C-01 et C-05)."
     },
     {
@@ -1067,7 +1067,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.558,
+      "latency_ms": 1.635,
       "explanation": "Collision couverte. Montant eligible = devis 1725 EUR - franchise 500 EUR = 1225 EUR (clauses C-01 et C-05)."
     }
   ]

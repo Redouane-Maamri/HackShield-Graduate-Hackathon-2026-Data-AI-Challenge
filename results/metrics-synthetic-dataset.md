@@ -17,8 +17,8 @@ Genere par `python -m vericlaim evaluate`. Ne pas modifier a la main.
 | Detection revue fraude (P / R / F1) | 1.0 / 1.0 / 1.0 |
 | Faux positifs fraude | aucun |
 | Faux negatifs fraude | aucun |
-| Latence p50 / p95 (ms, agents en parallele) | 1.582 / 1.66 |
-| Latence p50 agents en sequence (ms) | 1.481 |
+| Latence p50 / p95 (ms, agents en parallele) | 1.617 / 2.211 |
+| Latence p50 agents en sequence (ms) | 1.522 |
 | Cout estime par dossier | 0.0 EUR |
 
 ## Extraction : valeurs lues dans les pieces (comparees a extraction-labels.json)

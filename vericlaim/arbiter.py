@@ -13,7 +13,8 @@ Ordre des regles (la premiere qui s'applique gagne) :
 3. piece illisible / manquante                    -> revue humaine (C-03), fraude "unknown"
 4. contradictions materielles ou score >= 0.5     -> revue fraude (C-01, C-04)
 5. doute faible (score >= 0.3, dossier ambigu)    -> revue humaine (C-01)
-6. sinon                                          -> covered, devis - franchise (C-01, C-05)
+6. sinon                                          -> covered, devis - franchise (C-01, C-05) ;
+   sans piece qui etablit le montant (vol sans devis) -> revue humaine (C-03)
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from vericlaim.models import Decision, ErrorCode, EvidenceStore, PipelineError, 
 BLOCKING = {ErrorCode.INVALID_INPUT, ErrorCode.LOW_QUALITY, ErrorCode.EXTRACTION_FAILED}
 MIN_AUTO_CONFIDENCE = 0.7
 DOUBT_THRESHOLD = 0.3  # >= : revue humaine (doute faible)
+COVERED_LABEL = {"collision": "Collision couverte", "glass": "Bris de glace couvert", "theft": "Vol couvert"}
 PIECE_LABELS = {
     "description": "description du sinistre",
     "repair_estimate": "devis de reparation",
@@ -172,7 +174,20 @@ def decide(store: EvidenceStore, review_threshold: float = REVIEW_THRESHOLD,
                                     "de la clause C-01.")
     step(5, label5, False, "aucun doute")
 
-    # 6. Couvert.
+    # 6. Couvert... a condition qu'une piece etablisse le montant (C-03, C-05). Un vol ou un sinistre
+    # declare sans devis ni expertise n'a pas de montant verifiable : on ne paie pas un chiffre declare.
+    label6 = "Le montant eligible est etabli par une piece (devis ou expertise)"
+    if estimate_ev is None:
+        step(6, label6, True, "aucun devis ni montant extrait d'une piece")
+        present = _ids(_one(store, "description"), date_ev, type_ev, cov_ev)
+        conf, parts = _confidence(completeness, _extraction([_one(store, "description"), date_ev, type_ev]), 0.6)
+        return Decision(**base, decision="undetermined", route="human_review", fraud_risk=risk_level(fraud.score),
+                        citations=present + _clause(store, "C-03"), confidence=conf, confidence_breakdown=parts,
+                        needs_human_review=True,
+                        explanation="Revue humaine : la garantie s'applique, mais aucune piece (devis, expertise) "
+                                    "n'etablit le montant a indemniser ; le montant declare par l'assure ne suffit "
+                                    "pas (clause C-03). Un gestionnaire doit obtenir une evaluation.")
+
     deductible = ded_ev.attributes["deductible_eur"] if ded_ev else 0
     amount = estimate_ev.attributes["amount_eur"]
     eligible = max(0.0, amount - deductible)
@@ -185,7 +200,7 @@ def decide(store: EvidenceStore, review_threshold: float = REVIEW_THRESHOLD,
                         eligible_amount_eur=eligible,
                         citations=_ids(*cited) + _clause(store, "C-01") + _clause(store, "C-05"),
                         confidence=confidence, confidence_breakdown=parts, needs_human_review=False,
-                        explanation=f"Collision couverte. Montant eligible = devis {amount:g} EUR - franchise "
+                        explanation=f"{COVERED_LABEL.get(incident_type, 'Sinistre couvert')}. Montant eligible = devis {amount:g} EUR - franchise "
                                     f"{deductible:g} EUR = {eligible:g} EUR (clauses C-01 et C-05).")
     if confidence < MIN_AUTO_CONFIDENCE:
         decision.route, decision.needs_human_review = "human_review", True

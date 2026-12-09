@@ -69,19 +69,19 @@
     "fraud_false_negatives": [],
     "wrong_cases": [],
     "latency_ms": {
-      "p50": 1.582,
-      "p95": 1.66,
-      "mean": 1.507,
-      "sequential_p50": 1.481,
+      "p50": 1.617,
+      "p95": 2.211,
+      "mean": 1.722,
+      "sequential_p50": 1.522,
       "repeats_per_claim": 15,
       "by_stage_mean": {
-        "intake": 0.037,
-        "agents": 0.235,
+        "intake": 0.05,
+        "agents": 0.268,
         "policy_history": 0.01,
-        "consistency_fraud": 0.115,
-        "contract": 0.475,
-        "schema": 0.482,
-        "arbiter": 0.147
+        "consistency_fraud": 0.12,
+        "contract": 0.55,
+        "schema": 0.503,
+        "arbiter": 0.152
       }
     },
     "errors_by_stage": {},
@@ -458,7 +458,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.582,
+      "latency_ms": 1.617,
       "explanation": "Collision couverte. Montant eligible = devis 1850 EUR - franchise 300 EUR = 1550 EUR (clauses C-01 et C-05)."
     },
     {
@@ -485,7 +485,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.355,
+      "latency_ms": 1.579,
       "explanation": "Revue humaine : devis de reparation manquant(e). Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
     },
     {
@@ -516,7 +516,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.66,
+      "latency_ms": 2.211,
       "explanation": "Revue fraude : contradictions materielles entre les pieces (amount_mismatch_x2, estimate_before_incident, high_amount, vague_circumstances). Ces signaux ne constituent pas une preuve de fraude (clause C-04) ; un gestionnaire doit verifier."
     },
     {
@@ -545,7 +545,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 1.429,
+      "latency_ms": 1.483,
       "explanation": "Non couvert : une panne mecanique sans collision assuree est exclue (clause C-02)."
     }
   ]

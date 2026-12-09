@@ -62,7 +62,8 @@ def build_queries(store: EvidenceStore, missing: list[str], issue_codes: list[st
         f"{incident_type} excluded without an insured collision",
         "deductible subtracted from the eligible repair amount when a covered claim is accepted",
     ]
-    if missing:
+    # C-03 (preuves) : piece manquante, piece en erreur, ou aucun montant etabli par une piece (ex. vol sans devis).
+    if missing or store.errors or not store.find(field="estimate_amount"):
         queries.append("claimant must provide description and reasonable evidence of the damage missing evidence human review")
     if issue_codes:
         queries.append("material contradictions between declared date damage description repair estimate require fraud review")

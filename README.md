@@ -13,7 +13,7 @@ Prototype de tri de sinistres automobiles : à partir d'un dossier (formulaire, 
 | Clauses obligatoires citées · citations invalides | 100 % · 0 | 100 % · 0 |
 | Latence médiane · coût | ≈ 1,5-30 ms / dossier selon la machine · **0 €** (100 % local) | |
 | Extraction (champs lus correctement) · citations qui soutiennent la décision | 6 / 6 · 4 / 4 | 58 / 59 · 22 / 22 |
-| Tests automatisés | **85 / 85** | |
+| Tests automatisés | **96 / 96** | |
 
 Détail et erreurs : [results/metrics-eval-holdout.md](results/metrics-eval-holdout.md), [results/metrics-synthetic-dataset.md](results/metrics-synthetic-dataset.md), moteur initial : [results/metrics-eval-holdout-v0-baseline.md](results/metrics-eval-holdout-v0-baseline.md). Protocole du jeu de test : [data/eval-holdout/README.md](data/eval-holdout/README.md).
 
@@ -42,12 +42,13 @@ python -m vericlaim serve          # puis ouvrir http://127.0.0.1:8000
 | Écran | Ce qu'on y voit |
 |---|---|
 | **Dossiers** | 27 dossiers (4 officiels, 1 démo du kit, 22 de test), filtres par issue et par jeu |
+| **Nouveau dossier** | déclaration de sinistre (police, date, type, montant, circonstances) + dépôt des pièces par glisser-déposer (photo SVG/PNG/JPG, devis PDF/TXT, 5 Mo max) ; bouton « Remplir avec le dossier de démo » ; à l'envoi, la chaîne complète traite le dossier et ouvre sa décision. Pièces enregistrées dans `var/uploads/` (ignoré par git), noms de fichiers nettoyés, formats dangereux refusés, SVG servis sans script |
 | **Vue dossier** | décision, montant, confiance, jauge de fraude ; frise de la chaîne avec le temps de chaque agent ; pièces (photos, devis) ; EvidenceStore avec preuves citées ; « Pourquoi cette décision » : règles 1 à 6, clauses citées, signaux pondérés (survoler un signal surligne ses preuves) ; erreurs ; brouillon de lettre |
 | **Simulation** (dans la vue dossier) | retirer une pièce, changer la date, le montant ou le récit, rejouer la chaîne et voir la décision changer |
 | **File de revue** | dossiers non tranchés ; approuver, demander une pièce, refuser (motif obligatoire) ; piste d'audit dans `var/reviews.json` |
-| **Évaluation** | jeu de test vs cas officiels vs moteur v0, matrice de confusion, score de fraude seul selon le seuil, erreurs restantes, latence par étape |
+| **Évaluation** | jeu de test vs cas officiels vs moteur v0, matrice de confusion, score de fraude seul selon le seuil, erreurs restantes, latence par étape ; qualité des étapes : extraction champ par champ, exécution des agents, soutien des citations |
 
-Parcours de démo conseillé (5 min) : `CLM-SYN-001` (normal, couvert 1 550 €) → `CLM-SYN-003` (revue fraude, 4 signaux) → simulation sur `CLM-SYN-001` : décocher le devis → revue humaine (C-03) → `CLM-HO-012` (photo déjà réglée en 2025) → onglet Évaluation.
+Parcours de démo conseillé (5 min) : **Nouveau dossier** → « Remplir avec le dossier de démo » → Envoyer (couvert 1 550 €) → `CLM-SYN-001` (normal, couvert 1 550 €) → `CLM-SYN-003` (revue fraude, 4 signaux) → simulation sur `CLM-SYN-001` : décocher le devis → revue humaine (C-03) → `CLM-HO-012` (photo déjà réglée en 2025) → onglet Évaluation.
 
 L'ancienne interface Streamlit reste disponible : `streamlit run app.py`.
 
@@ -64,7 +65,7 @@ python -m vericlaim run data/sample-claim/claim.json              # dossier dém
 python -m vericlaim run data/synthetic-dataset/claims.json --json # décisions complètes
 python -m vericlaim metrics                                       # les deux jeux + toutes les métriques du rapport
 python -m vericlaim evaluate data/eval-holdout                    # un seul jeu
-python -m pytest -q                                               # 85 tests
+python -m pytest -q                                               # 96 tests
 python docs/rapport/build_pdf.py                                  # régénère le PDF du rapport (Edge/Chrome)
 ```
 

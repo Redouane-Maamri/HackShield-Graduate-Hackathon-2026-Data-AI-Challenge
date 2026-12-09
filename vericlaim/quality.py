@@ -31,8 +31,10 @@ RULE_FIELDS = {
     3: {"description", "incident_date", "incident_type"},
     6: {"incident_date", "estimate_amount", "policy_coverage", "policy_deductible", "policy_period",
         "image_damage"},
+    "6-sans-montant": {"description", "incident_date", "incident_type", "policy_coverage"},
 }
-RULE_CLAUSES = {2: {"C-01"}, 3: {"C-03"}, 4: {"C-01", "C-04"}, 5: {"C-01"}, 6: {"C-01", "C-05"}}
+RULE_CLAUSES = {2: {"C-01"}, 3: {"C-03"}, 4: {"C-01", "C-04"}, 5: {"C-01"}, 6: {"C-01", "C-05"},
+                "6-sans-montant": {"C-03"}}
 
 
 def _r(x):
@@ -156,9 +158,14 @@ def agent_health(decisions: list[Decision]) -> dict:
 
 # --------------------------------------------------------------------------- 3. citations
 
-def _rule(decision: Decision) -> int | None:
+def _rule(decision: Decision) -> int | str | None:
     fired = [s.rule for s in decision.rule_path if s.triggered]
-    return fired[-1] if fired else None
+    if not fired:
+        return None
+    # Regle 6 declenchee sans montant etabli par une piece : revue humaine (C-03), pas un accord.
+    if fired[-1] == 6 and decision.decision != "covered":
+        return "6-sans-montant"
+    return fired[-1]
 
 
 def check_support(decision: Decision, store: EvidenceStore) -> dict:
@@ -214,6 +221,9 @@ def check_support(decision: Decision, store: EvidenceStore) -> dict:
     elif rule in (4, 5):
         if not any("clause_id" not in e.attributes for e in cited_ev):
             problems.append("aucune preuve de signal citee")
+    elif rule == "6-sans-montant":
+        if any(e.attributes.get("field") == "estimate_amount" for e in store.evidences):
+            problems.append("un montant est etabli par une piece : la regle 'sans montant' ne s'applique pas")
     elif rule == 6:
         est, ded = by_field.get("estimate_amount"), by_field.get("policy_deductible")
         d, p = by_field.get("incident_date"), by_field.get("policy_period")

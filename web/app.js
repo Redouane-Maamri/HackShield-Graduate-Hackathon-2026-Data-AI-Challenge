@@ -67,6 +67,7 @@ async function route() {
     if (!state.claims) await refreshClaims();
     if (page === "case" && id) return await renderCase(decodeURIComponent(id));
     if (page === "review") return renderReview();
+    if (page === "new") return await renderNew();
     if (page === "metrics") return await renderMetrics();
     return renderInbox();
   } catch (err) {
@@ -84,12 +85,15 @@ function renderInbox() {
     ["human_review", "Revue humaine", (c) => c.route === "human_review"],
     ["fraud_review", "Revue fraude", (c) => c.route === "fraud_review"],
   ];
-  const datasets = [["all", "Tous les jeux"], ["synthetic", "Cas officiels"], ["sample", "Dossier démo"], ["holdout", "Jeu de test (holdout)"]];
+  const datasets = [["all", "Tous les jeux"], ["synthetic", "Cas officiels"], ["sample", "Dossier démo"], ["holdout", "Jeu de test (holdout)"], ["upload", "Déposés en ligne"]];
   const byDataset = state.claims.filter((c) => state.dataset === "all" || c.dataset === state.dataset);
   const q = state.q.trim().toLowerCase();
   const rows = byDataset
     .filter(filters.find((f) => f[0] === state.filter)[2])
-    .filter((c) => !q || `${c.claim_id} ${c.type} ${c.scenario ?? ""}`.toLowerCase().includes(q));
+    .filter((c) => !q || `${c.claim_id} ${c.type} ${c.scenario ?? ""}`.toLowerCase().includes(q))
+    // Dossiers deposes en ligne en tete, le plus recent d'abord (l'identifiant contient l'horodatage).
+    .sort((a, b) => (b.dataset === "upload") - (a.dataset === "upload")
+      || (a.dataset === "upload" ? b.claim_id.localeCompare(a.claim_id) : 0));
 
   view.innerHTML = `
     <div class="page-head">
@@ -115,7 +119,7 @@ function renderInbox() {
         <tbody>
           ${rows.map((c) => `
             <tr data-id="${esc(c.claim_id)}" tabindex="0">
-              <td><span class="mono">${esc(c.claim_id)}</span><div class="small muted">${esc(c.scenario || c.dataset_label)}</div></td>
+              <td><span class="mono">${esc(c.claim_id)}</span>${c.dataset === "upload" ? ' <span class="ftag">Nouveau</span>' : ""}<div class="small muted">${esc(c.scenario || c.dataset_label)}</div></td>
               <td class="num">${esc(c.incident_date || "—")}</td>
               <td>${esc(LABEL.type[c.type] || c.type || "—")}</td>
               <td class="num">${eur(c.declared_amount_eur)}</td>
@@ -137,6 +141,137 @@ function renderInbox() {
     const open = () => { location.hash = `#/case/${encodeURIComponent(tr.dataset.id)}`; };
     tr.addEventListener("click", open);
     tr.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
+  });
+}
+
+/* ------------------------------------------------------------------ nouveau dossier (depot en ligne) */
+const UPLOAD_ACCEPT = ".svg,.png,.jpg,.jpeg,.webp,.pdf,.txt,.docx";
+const MAX_UPLOAD = 5 * 1024 * 1024;
+const DEMO_FILES = ["sample-claim/damage-left-side.svg", "sample-claim/repair-estimate.txt"];
+const draft = { files: [] };  // pieces choisies : {name, size, base64}
+
+const toBase64 = (blob) => new Promise((resolve, reject) => {
+  const r = new FileReader();
+  r.onload = () => resolve(String(r.result).split(",")[1] || "");
+  r.onerror = () => reject(new Error("Lecture du fichier impossible"));
+  r.readAsDataURL(blob);
+});
+const kb = (n) => (n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " Ko" : (n / 1024 / 1024).toFixed(1) + " Mo");
+
+async function addFiles(list) {
+  for (const f of list) {
+    const ext = "." + f.name.split(".").pop().toLowerCase();
+    if (!UPLOAD_ACCEPT.split(",").includes(ext)) { toast(`Format refusé : ${f.name}`); continue; }
+    if (f.size > MAX_UPLOAD) { toast(`${f.name} dépasse 5 Mo`); continue; }
+    if (draft.files.length >= 6) { toast("6 pièces au maximum"); break; }
+    draft.files.push({ name: f.name, size: f.size, base64: await toBase64(f) });
+  }
+  drawFiles();
+}
+
+function drawFiles() {
+  const ul = view.querySelector("#files");
+  if (!ul) return;
+  ul.innerHTML = draft.files.map((f, i) => {
+    const ext = f.name.split(".").pop().toLowerCase();
+    const kind = ["svg", "png", "jpg", "jpeg", "webp"].includes(ext) ? "Photo" : ext === "docx" ? "Format non lu" : "Devis";
+    return `<li><span class="ftag">${kind}</span><span class="mono">${esc(f.name)}</span><span class="small muted">${kb(f.size)}</span>
+      <button type="button" class="linkbtn" data-rm="${i}" aria-label="Retirer ${esc(f.name)}">Retirer</button></li>`;
+  }).join("") || '<li class="muted small">Aucune pièce pour l\'instant.</li>';
+  ul.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { draft.files.splice(+b.dataset.rm, 1); drawFiles(); }));
+}
+
+async function renderNew() {
+  const policies = await api("/api/policies");
+  const types = [["", "Laisser le système déduire"], ["collision", "Collision"], ["mechanical_failure", "Panne mécanique"], ["glass", "Bris de glace"], ["theft", "Vol"]];
+  view.innerHTML = `
+    <div class="page-head"><div>
+      <h1>Nouveau dossier</h1>
+      <p class="lede">Déclaration de sinistre telle que l'assuré la remplit, avec ses pièces. À l'envoi, la chaîne VeriClaim traite le dossier comme les autres : agents, EvidenceStore, contrôle de cohérence, score de fraude, puis arbitre aveugle.</p>
+    </div></div>
+    <form id="newclaim" class="panel newgrid" novalidate>
+      <div class="panel-body">
+        <h2 class="qh">Déclaration</h2>
+        <div class="field"><label for="f-policy">Police d'assurance</label>
+          <select class="input" id="f-policy" required>${policies.map((p) => `<option value="${esc(p.policy_id)}">${esc(p.policy_id)}</option>`).join("")}</select>
+          <span class="small muted" id="f-policy-info"></span></div>
+        <div class="row2">
+          <div class="field"><label for="f-date">Date du sinistre</label><input class="input" type="date" id="f-date" required></div>
+          <div class="field"><label for="f-type">Type de sinistre</label>
+            <select class="input" id="f-type">${types.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div>
+        </div>
+        <div class="field"><label for="f-amount">Montant estimé par l'assuré (EUR)</label><input class="input" type="number" id="f-amount" min="0" step="1" placeholder="ex. 1850"></div>
+        <div class="field"><label for="f-desc">Circonstances</label><textarea class="input" id="f-desc" rows="4" maxlength="2000" placeholder="ex. Choc latéral en stationnement, portière avant gauche enfoncée."></textarea></div>
+      </div>
+      <div class="panel-body">
+        <h2 class="qh">Pièces jointes</h2>
+        <label class="dropzone" id="drop" tabindex="0">
+          <input type="file" id="f-files" multiple accept="${UPLOAD_ACCEPT}" hidden>
+          <b>Glisser les fichiers ici</b> ou cliquer pour choisir<br>
+          <span class="small muted">Photo du dommage (SVG, PNG, JPG) · devis (PDF, TXT) · 5 Mo max, 6 pièces</span>
+        </label>
+        <ul class="filelist" id="files"></ul>
+        <p class="small muted">Les illustrations SVG sont analysées directement. Une vraie photo (JPG, PNG) demande le classifieur VehiDE ; s'il n'est pas installé, le dossier part en revue humaine : la photo n'est jamais devinée.</p>
+        <div class="btn-row" style="margin-top:1rem">
+          <button class="btn" type="submit" id="f-send">Envoyer et traiter le dossier</button>
+          <button class="btn ghost" type="button" id="f-demo">Remplir avec le dossier de démo</button>
+        </div>
+        <p class="small ko-text" id="f-error" role="alert"></p>
+      </div>
+    </form>`;
+
+  const info = () => {
+    const p = policies.find((x) => x.policy_id === view.querySelector("#f-policy").value);
+    view.querySelector("#f-policy-info").textContent = p ? `Garanties : ${p.coverage.join(", ") || "aucune"} · franchise ${eur(p.deductible_eur)} · du ${p.effective_from} au ${p.effective_to}` : "";
+  };
+  view.querySelector("#f-policy").addEventListener("change", info);
+  info();
+  drawFiles();
+
+  const input = view.querySelector("#f-files"), drop = view.querySelector("#drop");
+  input.addEventListener("change", () => { addFiles([...input.files]); input.value = ""; });
+  drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
+  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => addFiles([...e.dataTransfer.files]));
+
+  view.querySelector("#f-demo").addEventListener("click", async () => {
+    view.querySelector("#f-policy").value = "POL-SYN-AUTO-001"; info();
+    view.querySelector("#f-date").value = "2026-11-17";
+    view.querySelector("#f-type").value = "collision";
+    view.querySelector("#f-amount").value = "1850";
+    view.querySelector("#f-desc").value = "Choc latéral en stationnement, portière avant gauche et aile enfoncées.";
+    draft.files = [];
+    for (const path of DEMO_FILES) {
+      const blob = await (await fetch("/files/" + path)).blob();
+      draft.files.push({ name: path.split("/").pop(), size: blob.size, base64: await toBase64(blob) });
+    }
+    drawFiles();
+  });
+
+  view.querySelector("#newclaim").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = view.querySelector("#f-error"), btn = view.querySelector("#f-send");
+    const date = view.querySelector("#f-date").value, amount = view.querySelector("#f-amount").value;
+    err.textContent = "";
+    if (!date) { err.textContent = "La date du sinistre est obligatoire."; return; }
+    btn.disabled = true; btn.textContent = "Traitement en cours…";
+    try {
+      const res = await api("/api/claims/submit", { method: "POST", body: JSON.stringify({
+        policy_id: view.querySelector("#f-policy").value, incident_date: date,
+        incident_type: view.querySelector("#f-type").value, description: view.querySelector("#f-desc").value,
+        estimated_amount_eur: amount === "" ? null : Number(amount),
+        files: draft.files.map((f) => ({ name: f.name, content_base64: f.base64 })),
+      }) });
+      draft.files = [];
+      state.claims = null; state.case = null;
+      await refreshClaims();
+      toast(`Dossier ${res.claim_id} traité : ${verdictLabel(res.decision)}`);
+      location.hash = `#/case/${encodeURIComponent(res.claim_id)}`;
+    } catch (ex) {
+      err.textContent = ex.message;
+      btn.disabled = false; btn.textContent = "Envoyer et traiter le dossier";
+    }
   });
 }
 

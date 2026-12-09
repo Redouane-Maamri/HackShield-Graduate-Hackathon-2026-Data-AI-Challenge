@@ -325,9 +325,9 @@ grille d'évaluation. Nos ajouts se répartissent ainsi :</p>
 <table>
   <tr><th>Emplacement</th><th>Contenu</th></tr>
   <tr><td><code>vericlaim/</code></td><td>Le prototype : validation, agents, cohérence, fraude, contrat, arbitre, orchestration, évaluation, courrier, ligne de commande</td></tr>
-  <tr><td><code>api.py</code>, <code>web/</code></td><td>API FastAPI et console du gestionnaire : boîte de réception, vue dossier, simulation de cas dégradé, file de revue avec piste d'audit, tableau de bord d'évaluation</td></tr>
+  <tr><td><code>api.py</code>, <code>web/</code></td><td>API FastAPI et console du gestionnaire : dépôt d'un nouveau dossier (formulaire et pièces jointes), boîte de réception, vue dossier, simulation de cas dégradé, file de revue avec piste d'audit, tableau de bord d'évaluation</td></tr>
   <tr><td><code>app.py</code></td><td>Première interface (Streamlit), conservée</td></tr>
-  <tr><td><code>tests/</code></td><td>85 tests automatisés</td></tr>
+  <tr><td><code>tests/</code></td><td>96 tests automatisés</td></tr>
   <tr><td><code>results/</code></td><td>Exemple de décision, métriques des deux jeux, métriques du moteur initial (v0) sur le jeu de test</td></tr>
   <tr><td><code>data/eval-holdout/</code></td><td>Jeu de test de 22 dossiers, son générateur et un historique de sinistres réglés</td></tr>
   <tr><td><code>notebooks/</code></td><td>Entraînement du classifieur VehiDE et export ONNX (Kaggle)</td></tr>
@@ -464,8 +464,8 @@ contradictions matérielles et le score. Le seuil de 0,5 pourrait descendre à 0
 nous ne l'avons pas modifié, faute de données pour confirmer ce choix.</p>
 
 <h3>Robustesse</h3>
-<p>Les 85 tests automatisés passent : 11 sur les cas de référence, 13 sur la traçabilité, 18 sur les cas
-dégradés, 14 sur les nouvelles modalités, 8 sur l'API et la revue, 10 sur les mesures de qualité, 7 tests unitaires et 4 sur le courrier. Dans chaque cas dégradé, le dossier est orienté vers une
+<p>Les 96 tests automatisés passent : 11 sur les cas de référence, 13 sur la traçabilité, 20 sur les cas
+dégradés, 14 sur les nouvelles modalités, 17 sur l'API, la revue et le dépôt en ligne, 10 sur les mesures de qualité, 7 tests unitaires et 4 sur le courrier. Dans chaque cas dégradé, le dossier est orienté vers une
 revue humaine avec une erreur nommée, à l'exception de deux situations où une issue automatique est correcte :
 le sinistre hors période, refusé avec la clause C-01, et le léger écart de montant, accepté sur la base du
 devis.</p>
@@ -625,7 +625,7 @@ pip install -r requirements.txt
 
 python -m vericlaim run data/synthetic-dataset/claims.json   # quatre dossiers officiels
 python -m vericlaim metrics                                   # toutes les métriques, deux jeux
-python -m pytest -q                                           # 85 tests
+python -m pytest -q                                           # 96 tests
 python -m vericlaim serve                                     # console : http://127.0.0.1:8000</pre>
 
 </body>
