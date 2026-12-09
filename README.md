@@ -152,3 +152,5 @@ Un assistant de programmation IA a été utilisé pendant le développement, y c
 - Dossiers, polices et contrat : synthétiques, fournis par le kit (`data/`) ; jeu de test synthétique de l'équipe (`data/eval-holdout/`).
 - VehiDE : Kaggle (`hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection`), licence Apache 2.0 indiquée — images non versionnées.
 - Aucune donnée personnelle ni secret dans le dépôt. Les adresses e-mail de l'équipe figurent uniquement dans la version du rapport remise aux organisateurs.
+
+_Derniere verification : installation depuis un clone neuf, 75 tests OK._
