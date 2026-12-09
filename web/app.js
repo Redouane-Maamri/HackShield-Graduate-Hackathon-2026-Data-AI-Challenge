@@ -490,6 +490,41 @@ function curveSvg(curve) {
   <div class="legend"><span><i style="background:var(--blue)"></i>précision</span><span><i style="background:var(--hold)"></i>rappel</span><span><i style="background:var(--red)"></i>seuil actuel de revue fraude (0,5)</span></div>`;
 }
 
+const FIELD_LABEL = {
+  "document.amount_eur": "Devis · montant", "document.estimate_date": "Devis · date", "document.zones": "Devis · zone",
+  "image.damage_visible": "Photo · dommage visible", "image.zones": "Photo · zone",
+};
+const AGENT_LABEL = { form_agent: "Formulaire", document_agent: "Devis", image_agent: "Image" };
+
+/* Qualite des etapes intermediaires (vericlaim/quality.py) : extraction, agents, soutien des citations. */
+function qualityHtml(H) {
+  const ex = H.extraction, ah = H.agent_health, cs = H.citation_support;
+  if (!ex && !ah && !cs) return "";
+  const extraction = ex ? `
+    <div><h3 class="qh">Extraction <span class="small muted">valeurs relevées à la main</span></h3>
+      <div class="qbig">${ex.fields_correct} / ${ex.fields_checked} <span class="small muted">champs exacts (${pct(ex.overall_accuracy)})</span></div>
+      <table class="plain"><tbody>${Object.entries(ex.per_field).map(([f, v]) => `<tr><td>${esc(FIELD_LABEL[f] || f)}</td><td class="num">${v.correct} / ${v.n}</td><td class="num ${v.accuracy === 1 ? "ok-text" : "ko-text"}">${pct(v.accuracy)}</td></tr>`).join("")}
+      <tr><td>Pièces illisibles refusées</td><td class="num">${ex.unreadable_refused.correct} / ${ex.unreadable_refused.expected}</td><td></td></tr></tbody></table>
+      ${ex.mismatches.length ? `<p class="small muted">Écart : ${ex.mismatches.map((m) => `<span class="mono">${esc(m.piece.split("/").pop())}</span> (${esc(FIELD_LABEL[m.field] || m.field)}) attendu ${esc(JSON.stringify(m.expected))}, lu ${esc(JSON.stringify(m.extracted))}`).join(" ; ")}.</p>` : ""}
+    </div>` : "";
+  const agents = ah ? `
+    <div><h3 class="qh">Exécution des agents</h3>
+      <table class="plain"><thead><tr><th>Agent</th><th class="num">Exéc.</th><th class="num">OK</th><th class="num">Problème</th><th class="num">Plantage</th></tr></thead><tbody>
+      ${Object.entries(ah.per_agent).map(([a, v]) => `<tr><td>${esc(AGENT_LABEL[a] || a)}</td><td class="num">${v.runs}</td><td class="num">${v.ok}</td><td class="num">${v.warning}</td><td class="num ${v.crash ? "ko-text" : ""}">${v.crash}</td></tr>`).join("")}
+      </tbody></table>
+      <p class="small muted">Erreurs de schéma : ${ah.schema_errors} · décisions rejetées par le contrôle des citations : ${ah.citation_rejections} · sorties régénérées : ${ah.regenerated_outputs} (chaîne déterministe : une sortie invalide part en revue).</p>
+    </div>` : "";
+  const cites = cs ? `
+    <div><h3 class="qh">Les citations soutiennent-elles la décision ?</h3>
+      <div class="qbig">${cs.decisions_fully_supported} / ${cs.decisions_checked} <span class="small muted">décisions entièrement soutenues</span></div>
+      <p class="small">Preuves citées pertinentes : <b>${pct(cs.pertinent_citation_rate)}</b> (${cs.evidence_citations_checked} citations).</p>
+      <p class="small muted">Vérificateur indépendant de l'arbitre : il refait le raisonnement avec les seules preuves citées (devis cité − franchise citée = montant accordé, date citée hors période citée…). Dix tests lui soumettent des décisions faussées : il les détecte toutes.</p>
+      ${cs.unsupported.length ? `<ul class="errlist">${cs.unsupported.map((u) => `<li><span class="mono">${esc(u.claim_id)}</span> : ${esc(u.problems.join("; "))}</li>`).join("")}</ul>` : ""}
+    </div>` : "";
+  return `<section class="panel wide"><div class="panel-head"><h2>Qualité des étapes · jeu de test</h2><span class="small muted">vericlaim/quality.py</span></div>
+    <div class="panel-body qgrid">${extraction}${agents}${cites}</div></section>`;
+}
+
 async function renderMetrics() {
   view.innerHTML = `<div class="loading">Chargement des métriques…</div>`;
   const m = await api("/api/metrics");
@@ -533,6 +568,7 @@ async function renderMetrics() {
           ${(() => { const st = H.latency_ms.by_stage_mean; const mx = Math.max(...Object.values(st)); return `<table class="plain"><tbody>${Object.entries(st).map(([s, v]) => `<tr><td style="width:40%">${esc(LABEL.stage[s] || s)}</td><td><div class="minibar" style="width:100%;height:6px"><span style="width:${(v / mx) * 100}%"></span></div></td><td class="num" style="width:5rem">${ms(v)}</td></tr>`).join("")}</tbody></table>`; })()}
           <p class="small muted">Agents en parallèle p50 ${ms(H.latency_ms.p50)} contre ${ms(H.latency_ms.sequential_p50)} en séquence : les agents actuels sont légers, le gain viendra avec un modèle de vision ou un OCR. La première étape « agents » inclut le chargement de pypdf au premier dossier.</p>
         </div></section>
+      ${qualityHtml(H)}
       <section class="panel wide"><div class="panel-head"><h2>Détail par dossier · jeu de test</h2><span class="small muted">results/metrics-eval-holdout.md</span></div>
         <table class="grid"><thead><tr><th>Dossier</th><th>Scénario</th><th>Décision (attendu)</th><th>Routage (attendu)</th><th class="num">Score</th><th>Signaux</th><th></th></tr></thead><tbody>
         ${ho.cases.map((c) => { const ok = c.decision === c.expected_decision && c.route === c.expected_route; return `<tr data-id="${esc(c.claim_id)}">

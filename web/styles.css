@@ -300,3 +300,10 @@ footer { max-width: 1760px; margin: 0 auto; padding: 0 2rem 2rem; font-size: .78
   .kpis { grid-template-columns: repeat(3, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Panneau "Qualite des etapes" (evaluation) */
+.qgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.6rem 2.2rem; }
+.qh { font-size: .95rem; margin: 0 0 .5rem; }
+.qbig { font-size: 1.6rem; font-weight: 600; margin-bottom: .5rem; }
+.qbig .small { font-size: .8rem; font-weight: 400; }
+.qgrid td.num, .qgrid th.num { white-space: nowrap; }
