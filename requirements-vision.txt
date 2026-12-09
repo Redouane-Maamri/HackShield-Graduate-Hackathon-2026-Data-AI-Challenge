@@ -1,0 +1,2 @@
+# Optional: enables the VehiDE damage classifier (models/damage_classifier.onnx)
+onnxruntime>=1.20
