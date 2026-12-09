@@ -11,7 +11,7 @@ Prototype de tri de sinistres automobiles : à partir d'un dossier (formulaire, 
 | Revue fraude — précision / rappel / F1 | 1,00 / 1,00 / 1,00 | 1,00 / 1,00 / 1,00 (v0 : 1,00 / 0,50 / 0,67) |
 | Taux de revue humaine (prédit / attendu) | 50 % / 50 % | 40,9 % / 45,5 % |
 | Clauses obligatoires citées · citations invalides | 100 % · 0 | 100 % · 0 |
-| Latence médiane · coût | ≈ 10-30 ms / dossier · **0 €** (100 % local) | |
+| Latence médiane · coût | ≈ 5-30 ms / dossier · **0 €** (100 % local) | |
 | Tests automatisés | **75 / 75** | |
 
 Détail et erreurs : [results/metrics-eval-holdout.md](results/metrics-eval-holdout.md), [results/metrics-synthetic-dataset.md](results/metrics-synthetic-dataset.md), moteur initial : [results/metrics-eval-holdout-v0-baseline.md](results/metrics-eval-holdout-v0-baseline.md). Protocole du jeu de test : [data/eval-holdout/README.md](data/eval-holdout/README.md).
@@ -22,7 +22,7 @@ Détail et erreurs : [results/metrics-eval-holdout.md](results/metrics-eval-hold
 
 ## 1. Installation
 
-Python 3.11 à 3.13. Aucune clé API n'est nécessaire.
+Python 3.11 à 3.14 (vérifié sur 3.13 et 3.14). Aucune clé API n'est nécessaire.
 
 ```bash
 python -m venv .venv
