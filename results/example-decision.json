@@ -24,13 +24,57 @@
   "needs_human_review": false,
   "explanation": "Collision couverte. Montant eligible = devis 1850 EUR - franchise 300 EUR = 1550 EUR (clauses C-01 et C-05).",
   "errors": [],
+  "rule_path": [
+    {
+      "rule": 1,
+      "label": "Le type de sinistre est couvert par la police",
+      "triggered": false,
+      "detail": "'collision' -> garantie collision_damage presente"
+    },
+    {
+      "rule": 2,
+      "label": "Le sinistre est dans la periode de validite (C-01)",
+      "triggered": false,
+      "detail": "date dans la periode"
+    },
+    {
+      "rule": 3,
+      "label": "Toutes les pieces exigees sont presentes et lisibles (C-03)",
+      "triggered": false,
+      "detail": "dossier complet"
+    },
+    {
+      "rule": 4,
+      "label": "Contradiction materielle ou score de fraude >= 0.5 (C-04)",
+      "triggered": false,
+      "detail": "score 0.00, aucune contradiction materielle"
+    },
+    {
+      "rule": 5,
+      "label": "Doute faible : dossier ambigu ou score >= 0.3",
+      "triggered": false,
+      "detail": "aucun doute"
+    },
+    {
+      "rule": 6,
+      "label": "Couvert : montant eligible = devis - franchise (C-01, C-05)",
+      "triggered": true,
+      "detail": "1850 - 300 = 1550 EUR"
+    }
+  ],
+  "confidence_breakdown": {
+    "completeness": 1.0,
+    "extraction": 0.9,
+    "agreement": 1.0
+  },
   "timings_ms": {
-    "intake": 0.07,
-    "agents": 1.23,
-    "policy": 0.01,
-    "consistency_fraud": 0.11,
-    "contract": 1.56,
-    "arbiter": 4.88,
-    "total": 7.86
+    "intake": 0.79,
+    "agents": 8.54,
+    "policy_history": 0.08,
+    "consistency_fraud": 0.38,
+    "contract": 3.91,
+    "schema": 3.48,
+    "arbiter": 0.96,
+    "total": 18.19
   }
 }

@@ -59,13 +59,13 @@
   <div class="event">HackShield Graduate Hackathon 2026 &middot; Défi Data &amp; AI</div>
   <h1>VeriClaim</h1>
   <div class="subtitle">Un prototype de tri des sinistres automobiles dont chaque décision peut être vérifiée</div>
-  <div class="kind">Rapport technique &middot; Phase 1 &middot; Décembre 2026</div>
+  <div class="kind">Rapport technique &middot; Version finale &middot; 11 décembre 2026</div>
 
   <div class="bottom">
     <table>
       <tr><th>Équipe</th><th>Membre</th><th>Adresse électronique</th></tr>
-      <tr><td rowspan="2"><b>ATLASMIND</b></td><td>Redouane Maamri</td><td>maamriredouane9@gmail.com</td></tr>
-      <tr><td>Fatima Ezzahra Kajaj</td><td>fatimaezzahrakae@gmail.com</td></tr>
+      <tr><td rowspan="2"><b>ATLASMIND</b></td><td>Redouane Maamri</td><td data-private="email-redouane">communiquée dans la version remise aux organisateurs</td></tr>
+      <tr><td>Fatima Ezzahra Kajaj</td><td data-private="email-fatima">communiquée dans la version remise aux organisateurs</td></tr>
     </table>
     <p style="font-size:9.5pt;margin-top:10pt">Code source : github.com/Redouane-Maamri/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge, branche <code>BRANCH_ATLASMIND</code></p>
   </div>
@@ -79,14 +79,14 @@
     <li><span>2. Architecture et déroulement d'un dossier</span><span>3</span></li>
     <li><span>3. Données et sources</span><span>5</span></li>
     <li><span>4. Méthodes et technologies</span><span>6</span></li>
-    <li><span>5. Modifications du projet de départ</span><span>7</span></li>
+    <li><span>5. Modifications du projet de départ</span><span>8</span></li>
     <li><span>6. Protocole d'évaluation</span><span>8</span></li>
-    <li><span>7. Résultats</span><span>8</span></li>
-    <li><span>8. Analyse des erreurs</span><span>9</span></li>
-    <li><span>9. Performances, coût et limites</span><span>10</span></li>
-    <li><span>10. Difficultés et pistes d'amélioration</span><span>11</span></li>
-    <li><span>11. Conclusion</span><span>11</span></li>
-    <li><span>Annexe : reproduire les résultats</span><span>12</span></li>
+    <li><span>7. Résultats</span><span>9</span></li>
+    <li><span>8. Analyse des erreurs</span><span>11</span></li>
+    <li><span>9. Performances, coût et limites</span><span>12</span></li>
+    <li><span>10. Difficultés et pistes d'amélioration</span><span>13</span></li>
+    <li><span>11. Conclusion</span><span>13</span></li>
+    <li><span>Annexe : reproduire les résultats</span><span>14</span></li>
   </ol>
 </div>
 
@@ -109,13 +109,15 @@ L'arbitre final ne doit raisonner que sur des preuves validées, jamais sur les 
 « lire » un dossier entier, nous avons construit une chaîne explicite dont chaque étape produit des preuves
 identifiées. Ce choix nous coûte de la souplesse sur les documents mal formatés, mais il nous donne une
 décision reproductible, gratuite à exécuter et entièrement explicable devant un gestionnaire ou un jury.
-Le niveau visé est le niveau intermédiaire du sujet, auquel nous avons ajouté trois éléments du niveau avancé :
-un arbitre réellement aveugle aux pièces, une interface de revue et un module d'évaluation chiffrée.</p>
+Le niveau visé est le niveau <b>avancé</b> du sujet : chaîne multimodale (formulaire, photos, devis texte ou PDF,
+contrat, historique des sinistres), agents spécialisés exécutés en parallèle, arbitre réellement aveugle aux
+pièces, portail de revue humaine avec piste d'audit, et tableau de bord d'évaluation.</p>
 
 <p>Sur les quatre dossiers de référence fournis par les organisateurs, le prototype rend la décision attendue,
 oriente correctement chaque dossier et cite toutes les clauses exigées. Ces quatre cas ayant servi au
-développement, nous ne les présentons pas comme une mesure de performance ; la section 6 explique comment nous
-avons constitué un jeu de test séparé.</p>
+développement, nous ne les présentons pas comme une mesure de performance. Sur un jeu de test séparé de
+22 dossiers, étiqueté à partir du contrat seul, le moteur initial obtenait 19 bonnes réponses sur 22 ; la version
+finale en obtient 21, sans aucune citation invalide (sections 6 et 7).</p>
 
 <!-- ============================================================ 2 -->
 <h2>2. Architecture et déroulement d'un dossier</h2>
@@ -127,14 +129,16 @@ stationnement, déclarée le 17 novembre 2026, avec une photo de la portière av
 <div class="flow">
   <div>Dossier</div><span>&rarr;</span>
   <div>Validation</div><span>&rarr;</span>
-  <div>Agents spécialisés</div><span>&rarr;</span>
+  <div>Agents spécialisés<br><small>(en parallèle)</small></div><span>&rarr;</span>
+  <div>Police, historique</div><span>&rarr;</span>
   <div class="core">EvidenceStore</div><span>&rarr;</span>
   <div>Cohérence et fraude</div><span>&rarr;</span>
   <div>Clauses</div><span>&rarr;</span>
   <div class="core">Arbitre</div><span>&rarr;</span>
   <div>Décision</div>
 </div>
-<p class="caption">Figure 1. Chaîne de traitement. Les étapes sont enchaînées par du code ; aucun modèle ne choisit les contrôles à exécuter.</p>
+<p class="caption">Figure 1. Chaîne de traitement. Les étapes sont enchaînées par du code ; aucun modèle ne choisit les contrôles à exécuter.
+Les agents formulaire, devis et image d'un même dossier tournent dans un pool de fils d'exécution ; leurs preuves sont fusionnées dans l'ordre des pièces, ce qui garde la sortie déterministe (un test le vérifie).</p>
 
 <h3>Réception et validation</h3>
 <p>Le module d'entrée (<code>intake.py</code>) vérifie la forme du dossier avant toute analyse : présence d'un
@@ -149,7 +153,9 @@ courtes munies d'un identifiant, d'une source et d'une confiance. L'agent formul
 déclaration en preuves du type <code>ev-form-incident-date</code>. L'agent devis lit le texte du document
 (ou un vrai PDF via pypdf) et en extrait le montant, la date, la zone réparée et la référence. L'agent police
 expose les garanties, la période de validité et la franchise. L'agent image, enfin, se prononce sur la
-présence et la localisation d'un dommage. Pour notre dossier, on obtient notamment :</p>
+présence et la localisation d'un dommage et calcule les empreintes de la photo. Un dernier agent compare ces
+empreintes à l'historique des sinistres déjà réglés (<code>history.py</code>) : une photo déjà présentée dans un
+autre dossier devient une preuve <code>image_reused</code>. Pour notre dossier, on obtient notamment :</p>
 
 <table>
   <tr><th>Identifiant</th><th>Preuve</th><th>Source</th><th class="n">Confiance</th></tr>
@@ -170,13 +176,16 @@ un EvidenceStore non conforme n'atteint jamais l'arbitre.</p>
 entre elles : le devis est-il postérieur au sinistre, le montant déclaré correspond-il au devis, la zone
 décrite par le client est-elle celle que répare le garage, une photo montre-t-elle le dommage, le sinistre
 tombe-t-il dans la période de la police, et les pièces exigées pour ce type de sinistre sont-elles présentes.
-L'agrégateur de fraude convertit ces constats en signaux pondérés. Le raisonneur contrat, de son côté,
+Depuis la version finale, il compare aussi la zone endommagée visible sur la photo à la zone décrite par le client,
+et signale une photo réutilisée ou prise (date EXIF) avant le sinistre. L'agrégateur de fraude convertit ces constats en signaux pondérés. Le raisonneur contrat, de son côté,
 retrouve dans le texte du contrat les clauses utiles à la décision et les dépose à leur tour dans
 l'EvidenceStore, sous la forme de preuves <code>ev-contract-c-01</code>, <code>ev-contract-c-05</code>, etc.</p>
 
 <h3>L'arbitre et le contrôle des citations</h3>
-<p>L'arbitre (<code>arbiter.py</code>) n'a qu'un paramètre : l'EvidenceStore, re-sérialisé puis re-validé avant
-l'appel. Il applique six règles dans un ordre fixe, de la plus définitive à la plus favorable :</p>
+<p>L'arbitre (<code>arbiter.py</code>) ne reçoit qu'une pièce : l'EvidenceStore, re-sérialisé puis re-validé avant
+l'appel. Ses deux autres paramètres sont des seuils numériques, utilisés uniquement pour l'analyse de sensibilité.
+Il applique six règles dans un ordre fixe, de la plus définitive à la plus favorable, et rend le chemin suivi
+(règle par règle, déclenchée ou non, avec le motif) : c'est ce chemin qu'affiche l'interface sous « Pourquoi cette décision ».</p>
 
 <table>
   <tr><th>Ordre</th><th>Situation constatée dans les preuves</th><th>Issue</th><th>Clauses citées</th></tr>
@@ -209,14 +218,21 @@ les quatre polices et le contrat de cinq clauses du répertoire <code>data/synth
 dossier de démonstration de <code>data/sample-claim</code>, qui nous a servi à vérifier la prise en charge
 d'un second format d'entrée. Ces fichiers ont été fournis par les organisateurs et n'ont pas été modifiés.</p>
 
-<p>Pour l'évaluation, l'équipe a rédigé un jeu de dossiers supplémentaire dans <code>data/eval-holdout</code>.
-Tous les noms, montants et identifiants y sont fictifs.</p>
+<p>Pour l'évaluation, nous avons constitué un jeu de test de 22 dossiers dans <code>data/eval-holdout</code> :
+7 collisions complètes (dont un montant au format européen, un devis HT/TVA/TTC, un vrai devis PDF, une
+déclaration tardive et un devis 7,5 % au-dessus du montant déclaré), 3 dossiers incomplets, 2 pièces illisible ou
+au format non pris en charge, 4 dossiers contradictoires (devis antérieur au sinistre, montant multiplié par 3,8,
+zone de la photo opposée à la déclaration, photo déjà réglée dans un dossier de 2025), 3 sinistres sans garantie,
+2 sinistres hors période et un cas limite (écart de 15 %). Deux nouvelles photos synthétiques et un historique
+de sinistres réglés (<code>history.json</code>) complètent le jeu. Tous les noms, montants et identifiants y sont
+fictifs, et le script <code>generate_holdout.py</code> régénère l'ensemble.</p>
 
 <p>Le jeu d'images recommandé est VehiDE, publié sur Kaggle par son auteur
 (hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection) sous licence Apache 2.0 d'après la page
 du jeu. Il compte 13 945 photographies et plus de 32 000 dommages annotés. Les images ne sont pas versionnées
-dans le dépôt. Leur exploitation est prévue dans un notebook Kaggle, faute d'espace disque suffisant sur nos
-machines ; la section 9 précise où en est ce travail.</p>
+dans le dépôt. Le notebook <code>notebooks/vehide_damage_classifier.ipynb</code>, conçu pour Kaggle (GPU gratuit,
+le jeu y est déjà disponible), entraîne le classifieur et l'exporte au format ONNX ; la section 9 précise ce qui a
+été mesuré.</p>
 
 <p>Aucune donnée personnelle réelle, aucune clé d'accès et aucune image tierce n'a été ajoutée au dépôt.</p>
 
@@ -234,8 +250,17 @@ dernier recours le total HT, avec une confiance réduite. Les formats « 1 850,0
 image analyse leur contenu : il repère les formes dont la couleur correspond au marqueur de dommage utilisé dans
 le kit, puis compare ce constat à la description d'accessibilité du fichier. Quand les deux lectures
 divergent, la confiance tombe à 0,5. Nous ne présentons pas cette méthode comme de la vision par ordinateur ;
-c'est un substitut transparent pour des dessins. Pour une vraie photographie, l'agent attend un classifieur
-entraîné sur VehiDE et, en son absence, refuse de conclure.</p>
+c'est un substitut transparent pour des dessins.</p>
+
+<p>Pour une vraie photographie (PNG, JPEG), trois contrôles s'appliquent toujours, modèle ou non : la
+résolution (moins de 320 pixels sur le petit côté : <code>low_quality</code>), la netteté mesurée par la variance
+du laplacien (photo floue : <code>low_quality</code>) et la date de prise de vue EXIF. L'agent calcule aussi deux
+empreintes : un SHA-256 du fichier, qui détecte une copie exacte, et une empreinte perceptuelle de 64 bits
+(moyenne sur une vignette 8&times;8), qui reconnaît la même photo recompressée ou redimensionnée (distance de
+Hamming &le; 6). Le type et la gravité du dommage viennent du classifieur VehiDE exporté en ONNX : un ResNet-18 à
+deux têtes, l'une multi-étiquette pour le type de dommage, l'autre pour la gravité. En dessous d'une confiance
+de 0,55, la prédiction devient <code>low_quality</code> et le dossier part en revue humaine. Sans modèle installé,
+la photo est contrôlée mais son dommage n'est pas deviné (<code>extraction_failed</code>).</p>
 
 <h3>Recherche des clauses</h3>
 <p>Le contrat est découpé en clauses à partir de ses titres, puis indexé par TF-IDF sur les mots et les paires de
@@ -255,6 +280,9 @@ rattaché aux preuves qui l'ont déclenché.</p>
   <tr><td>Devis antérieur au sinistre</td><td class="n">0,45</td><td>Date du devis &lt; date déclarée</td></tr>
   <tr><td>Montant déclaré au moins double du devis</td><td class="n">0,45</td><td>Rapport &ge; 2</td></tr>
   <tr><td>Écart de montant</td><td class="n">0,35</td><td>Écart relatif &gt; 25 %</td></tr>
+  <tr><td>Photo déjà présentée dans un dossier antérieur</td><td class="n">0,50</td><td>SHA-256 identique ou empreinte perceptuelle proche</td></tr>
+  <tr><td>Photo prise avant le sinistre</td><td class="n">0,45</td><td>Date EXIF &lt; date déclarée</td></tr>
+  <tr><td>Zone visible sur la photo opposée à la zone déclarée</td><td class="n">0,35</td><td>Aucune zone commune, lecture de l'image &ge; 0,75</td></tr>
   <tr><td>Zone déclarée différente de la zone réparée</td><td class="n">0,25</td><td>Aucune zone commune</td></tr>
   <tr><td>Aucune photo ne montre le dommage</td><td class="n">0,20</td><td>Toutes les images « sans dommage »</td></tr>
   <tr><td>Circonstances invérifiables, déclaration tardive, police récente</td><td class="n">0,15</td><td>Mots-clés ; &gt; 30 jours ; &lt; 30 jours</td></tr>
@@ -273,11 +301,20 @@ les signaux restant affichés pour l'audit. C'est ce qui permet au dossier CLM-S
 exclue dont le devis présente pourtant les mêmes incohérences que CLM-SYN-003, d'être refusé sans être classé
 à risque. Nous avons préféré cette définition générale à une exception écrite pour un seul dossier.</p>
 
+<h3>Confiance</h3>
+<p>La confiance n'est plus une constante par règle. Elle vaut <b>complétude &times; extraction &times; accord</b> :
+la part des pièces exigées présentes pour ce type de sinistre (C-03), la plus faible confiance parmi les preuves
+d'agents sur lesquelles repose la conclusion, et l'accord des signaux (1 &minus; score de fraude pour une décision
+automatique ; pour une revue, la force du motif). Les trois facteurs sont rendus avec la décision et affichés dans
+l'interface. Une prise en charge dont la confiance tombe sous 0,70 part en validation humaine.</p>
+
 <h3>Outils</h3>
-<p>Le prototype est écrit en Python 3.12. Pydantic décrit les structures de données et rejette toute sortie mal
+<p>Le prototype est écrit en Python (3.11 à 3.13). Pydantic décrit les structures de données et rejette toute sortie mal
 formée, jsonschema contrôle la conformité au contrat d'interface officiel, scikit-learn fournit l'indexation
-TF-IDF, pypdf la lecture des PDF, pytest les tests et Streamlit l'interface de démonstration. Les versions sont
-figées dans <code>requirements.txt</code>.</p>
+TF-IDF, pypdf la lecture des PDF, Pillow et NumPy les contrôles de photo, pytest les tests. FastAPI expose la
+chaîne (<code>api.py</code>) à une interface web en HTML, CSS et JavaScript sans dépendance ni étape de
+compilation (<code>web/</code>). Le classifieur d'images est entraîné avec PyTorch sur Kaggle et exécuté localement
+avec onnxruntime, dépendance optionnelle. Les versions sont figées dans <code>requirements.txt</code>.</p>
 
 <!-- ============================================================ 5 -->
 <h2>5. Modifications du projet de départ</h2>
@@ -288,14 +325,17 @@ grille d'évaluation. Nos ajouts se répartissent ainsi :</p>
 <table>
   <tr><th>Emplacement</th><th>Contenu</th></tr>
   <tr><td><code>vericlaim/</code></td><td>Le prototype : validation, agents, cohérence, fraude, contrat, arbitre, orchestration, évaluation, courrier, ligne de commande</td></tr>
-  <tr><td><code>app.py</code></td><td>Interface de démonstration</td></tr>
-  <tr><td><code>tests/</code></td><td>52 tests automatisés</td></tr>
-  <tr><td><code>results/</code></td><td>Exemple de décision et métriques générées</td></tr>
-  <tr><td><code>data/eval-holdout/</code></td><td>Jeu de test rédigé par l'équipe</td></tr>
+  <tr><td><code>api.py</code>, <code>web/</code></td><td>API FastAPI et console du gestionnaire : boîte de réception, vue dossier, simulation de cas dégradé, file de revue avec piste d'audit, tableau de bord d'évaluation</td></tr>
+  <tr><td><code>app.py</code></td><td>Première interface (Streamlit), conservée</td></tr>
+  <tr><td><code>tests/</code></td><td>75 tests automatisés</td></tr>
+  <tr><td><code>results/</code></td><td>Exemple de décision, métriques des deux jeux, métriques du moteur initial (v0) sur le jeu de test</td></tr>
+  <tr><td><code>data/eval-holdout/</code></td><td>Jeu de test de 22 dossiers, son générateur et un historique de sinistres réglés</td></tr>
+  <tr><td><code>notebooks/</code></td><td>Entraînement du classifieur VehiDE et export ONNX (Kaggle)</td></tr>
+  <tr><td><code>docs/</code></td><td>Ce rapport, captures d'écran, organisation de l'équipe ; la fiche projet d'origine est rangée dans <code>docs/kit/</code></td></tr>
   <tr><td><code>README.md</code></td><td>Remplacé par notre documentation ; l'original est conservé dans <code>docs/kit/README_KIT.md</code></td></tr>
   <tr><td><code>requirements.txt</code>, <code>pyproject.toml</code>, <code>.gitignore</code></td><td>Dépendances, configuration des tests, exclusions</td></tr>
 </table>
-<p class="caption">Tableau 3. Ajouts au dépôt. Les répertoires <code>contracts/</code> et <code>data/</code> du kit sont inchangés.</p>
+<p class="caption">Tableau 3. Ajouts au dépôt. Les répertoires <code>contracts/</code>, <code>data/sample-claim/</code> et <code>data/synthetic-dataset/</code> du kit sont inchangés.</p>
 
 <!-- ============================================================ 6 -->
 <h2>6. Protocole d'évaluation</h2>
@@ -307,11 +347,16 @@ grille d'évaluation. Nos ajouts se répartissent ainsi :</p>
 clauses exigées. Comme leurs résultats étaient visibles pendant le développement, ces cas vérifient que la
 chaîne fonctionne ; ils ne mesurent pas sa capacité à généraliser.</p>
 
-<p><b>Le jeu de test séparé.</b> Pour mesurer honnêtement, Fatima Ezzahra a rédigé des dossiers supplémentaires
-sans consulter le code, en s'appuyant uniquement sur le texte du contrat pour fixer la réponse attendue. Aucune
-règle n'a été ajustée après leur exécution.</p>
+<p><b>Le jeu de test séparé.</b> Les 22 dossiers ont été rédigés avec l'aide de l'assistant de programmation, à
+partir du seul texte du contrat pour fixer la réponse attendue, puis figés dans git avant toute lecture ou
+modification du code de décision (commit <code>1f549fe</code>) ; l'équipe a relu chaque étiquette. Le moteur de
+l'époque a été évalué tel quel sur ce jeu : c'est la ligne « v0 » des résultats. Deux de ses trois erreurs
+correspondaient à des fonctions déjà prévues au cahier des charges (zone de la photo, photo réutilisée), que
+nous avons ensuite implémentées. Le jeu n'est donc plus parfaitement aveugle pour ces deux dossiers, et nous le
+signalons. La troisième erreur (CLM-HO-022) n'a pas été corrigée : modifier un seuil pour la faire disparaître
+aurait été ajuster le moteur au jeu de test.</p>
 
-<p><b>Les cas dégradés.</b> Dix-sept tests partent d'un dossier valide et le perturbent : pièce retirée, fichier
+<p><b>Les cas dégradés.</b> Dix-huit tests partent d'un dossier valide et le perturbent : pièce retirée, fichier
 supprimé du disque, date modifiée, document illisible, devis sans montant, image corrompue, format non pris en
 charge, photo sans modèle disponible, police inconnue, dossier mal formé, date et montant invalides, sinistre
 hors période, léger écart de montant, plantage simulé d'un agent, vol sans garantie vol. Pour chacun, nous
@@ -321,8 +366,19 @@ vérifions que le système ne plante pas, n'invente pas de décision et signale 
 le schéma officiel, qu'une citation inventée est rejetée, qu'une clause non retrouvée ne peut pas être citée et
 que l'arbitre rend une décision identique lorsque toutes les pièces ont été supprimées du disque.</p>
 
-<p>La latence est mesurée en traitant chaque dossier vingt fois et en retenant la médiane, sur un MacBook Air M1
-doté de 8 Go de mémoire, sans accélération matérielle.</p>
+<p><b>Les nouvelles modalités.</b> Quatorze tests couvrent le devis PDF réel, une photo réutilisée (avec et
+sans historique), la robustesse de l'empreinte perceptuelle au redimensionnement, une photo trop petite, floue
+ou datée (EXIF) d'avant le sinistre, une zone photographiée contradictoire, l'interprétation des sorties du
+modèle de vision et le refus d'une prédiction incertaine, l'égalité des sorties en exécution parallèle et
+séquentielle, et le calcul de la confiance. Huit tests vérifient l'API et le portail de revue.</p>
+
+<p><b>Sensibilité des seuils.</b> L'arbitre étant une fonction pure de l'EvidenceStore, nous le rejouons sur les
+mêmes EvidenceStores pour chaque couple de seuils (revue fraude de 0,3 à 0,7, doute de 0,2 à 0,4), et nous
+mesurons le score de fraude seul comme détecteur, sans les règles de contradiction.</p>
+
+<p>La latence est mesurée en traitant chaque dossier quinze fois (agents en parallèle, puis en séquence) et en
+retenant la médiane, sur un ordinateur portable Windows 11 (Intel Core i7-6600U de 2016, 16 Go), sans
+accélération matérielle. Une seule commande produit toutes les métriques : <code>python -m vericlaim metrics</code>.</p>
 
 <!-- ============================================================ 7 -->
 <h2>7. Résultats</h2>
@@ -342,15 +398,53 @@ invalide n'a été produite et deux dossiers sur quatre partent en revue, comme 
 illustre un comportement que nous jugions important : faute de devis, le système n'évalue pas le risque de
 fraude et l'indique explicitement plutôt que d'afficher un score trompeur.</p>
 
-<h3>Jeu de test séparé</h3>
-<p><span class="todo">Section à compléter après l'exécution de <code>python -m vericlaim evaluate data/eval-holdout</code>.
-Reporter ici le nombre de dossiers, l'exactitude des décisions et de l'orientation, la matrice de confusion,
-la précision, le rappel et le F1 de la revue fraude, le taux de revue humaine prédit et attendu, puis commenter
-chaque erreur.</span></p>
+<h3>Jeu de test séparé (22 dossiers)</h3>
+<table>
+  <tr><th>Métrique</th><th class="n">Moteur initial (v0)</th><th class="n">Version finale</th></tr>
+  <tr><td>Décision et orientation exactes</td><td class="n">19 / 22 (86,4 %)</td><td class="n">21 / 22 (95,5 %)</td></tr>
+  <tr><td>Exactitude de la décision</td><td class="n">86,4 %</td><td class="n">95,5 %</td></tr>
+  <tr><td>Exactitude du niveau de risque de fraude</td><td class="n">76,5 %</td><td class="n">88,2 %</td></tr>
+  <tr><td>Revue fraude : précision / rappel / F1</td><td class="n">1,00 / 0,50 / 0,67</td><td class="n">1,00 / 1,00 / 1,00</td></tr>
+  <tr><td>Taux de revue humaine ou fraude (prédit / attendu)</td><td class="n">31,8 % / 45,5 %</td><td class="n">40,9 % / 45,5 %</td></tr>
+  <tr><td>Montant éligible exact (dossiers couverts)</td><td class="n">&ndash;</td><td class="n">100 %</td></tr>
+  <tr><td>Rappel des clauses obligatoires</td><td class="n">93,5 %</td><td class="n">100 %</td></tr>
+  <tr><td>Citations invalides / décisions sans citation</td><td class="n">0 / 0</td><td class="n">0 / 0</td></tr>
+</table>
+<p class="caption">Tableau 5. Jeu de test. Fichiers : <code>results/metrics-eval-holdout-v0-baseline.md</code> et <code>results/metrics-eval-holdout.md</code>.</p>
+
+<table>
+  <tr><th>Attendu \ prédit</th><th class="n">Automatique</th><th class="n">Revue humaine</th><th class="n">Revue fraude</th></tr>
+  <tr><td>Automatique (12)</td><td class="n">12</td><td class="n">0</td><td class="n">0</td></tr>
+  <tr><td>Revue humaine (6)</td><td class="n"><b>1</b></td><td class="n">5</td><td class="n">0</td></tr>
+  <tr><td>Revue fraude (4)</td><td class="n">0</td><td class="n">0</td><td class="n">4</td></tr>
+</table>
+<p class="caption">Tableau 6. Matrice de confusion de l'orientation, version finale. Précision / rappel : automatique 0,92 / 1,00 ; revue humaine 1,00 / 0,83 ; revue fraude 1,00 / 1,00.</p>
+
+<p>Les sept collisions complètes, dont le devis PDF et le montant européen, sont prises en charge avec le montant
+exact. Les cinq dossiers incomplets ou illisibles partent en revue humaine avec la clause C-03 et un risque de
+fraude « non évalué ». Les cinq sinistres sans garantie ou hors période sont refusés avec la bonne clause. Les
+quatre dossiers contradictoires partent en revue fraude, jamais en refus. Sur 22 dossiers, chaque point de
+pourcentage représente moins d'un dossier : ces chiffres valident la chaîne, ils ne mesurent pas une exactitude
+en production.</p>
+
+<h3>Sensibilité des seuils et score de fraude seul</h3>
+<p>Faire varier le seuil de revue fraude de 0,3 à 0,7 et le seuil de doute de 0,2 à 0,4 ne change aucune
+orientation sur le jeu de test : les quatre dossiers suspects sont envoyés en revue par les contradictions
+matérielles (règle 4), pas par le score. Le score seul, utilisé comme détecteur, se comporte ainsi :</p>
+<table>
+  <tr><th>Seuil</th><th class="n">0,1</th><th class="n">0,2</th><th class="n">0,3</th><th class="n">0,4</th><th class="n">0,5</th><th class="n">0,6</th></tr>
+  <tr><td>Précision</td><td class="n">0,80</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">&ndash;</td></tr>
+  <tr><td>Rappel</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">0,75</td><td class="n">0,25</td><td class="n">0,00</td></tr>
+</table>
+<p class="caption">Tableau 7. Le score de fraude seul sur les 17 dossiers où il est évalué.</p>
+<p>Au seuil actuel de 0,5, le score seul ne retrouverait qu'un dossier suspect sur quatre : un seul signal fort
+(0,35 à 0,50) ne franchit pas le seuil. Le système repose donc sur deux garde-fous complémentaires, les
+contradictions matérielles et le score. Le seuil de 0,5 pourrait descendre à 0,3 sans faux positif sur ce jeu ;
+nous ne l'avons pas modifié, faute de données pour confirmer ce choix.</p>
 
 <h3>Robustesse</h3>
-<p>Les 52 tests automatisés passent : 11 sur les cas de référence, 13 sur la traçabilité, 17 sur les cas
-dégradés, 7 tests unitaires et 4 sur le courrier. Dans chaque cas dégradé, le dossier est orienté vers une
+<p>Les 75 tests automatisés passent : 11 sur les cas de référence, 13 sur la traçabilité, 18 sur les cas
+dégradés, 14 sur les nouvelles modalités, 8 sur l'API et la revue, 7 tests unitaires et 4 sur le courrier. Dans chaque cas dégradé, le dossier est orienté vers une
 revue humaine avec une erreur nommée, à l'exception de deux situations où une issue automatique est correcte :
 le sinistre hors période, refusé avec la clause C-01, et le léger écart de montant, accepté sur la base du
 devis.</p>
@@ -374,6 +468,29 @@ devis.</p>
 gestionnaire, cite les cinq preuves en cause et la clause C-04, qui précise qu'un signal n'est pas une preuve.
 C'est le comportement que nous voulions obtenir.</p>
 
+<h3>L'erreur restante : CLM-HO-022</h3>
+<p>Le client déclare 1 500 € pour un choc arrière ; le devis s'élève à 1 725 €, soit 15 % de plus. Nous avions
+étiqueté ce dossier « revue humaine » : l'écart n'est pas une contradiction matérielle, mais il mérite un regard.
+Le moteur tolère un écart de 25 % et prend le dossier en charge pour 1 225 €. Ce n'est pas un bug : c'est un
+choix de tolérance que le contrat ne tranche pas. Nous l'avons laissé tel quel et le comptons comme une erreur.</p>
+
+<h3>Erreurs du moteur initial sur le jeu de test</h3>
+<p>Le moteur v0 acceptait CLM-HO-011 (la photo montre la portière avant gauche, le client et le devis parlent
+d'un choc arrière), car il ne comparait la zone déclarée qu'à celle du devis. Il acceptait aussi CLM-HO-012, dont
+la photo est le fichier exact d'un sinistre réglé en 2025, faute d'historique. Ce sont deux faux négatifs de
+fraude, plus coûteux qu'un faux positif. Les deux contrôles ajoutés les traitent ; les tests vérifient que, sans
+historique, le dossier CLM-HO-012 redevient une prise en charge, ce qui prouve que le signal vient bien de
+l'historique.</p>
+
+<h3>Faux positifs</h3>
+<p>Le jeu de test ne contient aucun faux positif d'orientation : aucun dossier honnête n'est envoyé en revue
+fraude. Mais deux signaux se déclenchent à tort sur des dossiers honnêtes, sans changer la décision. La
+déclaration tardive de CLM-HO-020 (84 jours) donne un score de 0,15 ; le contrat ne fixe aucun délai et le
+dossier est pris en charge, mais la confiance baisse de 0,90 à 0,77. Le vol de CLM-HO-015 déclenche les signaux
+« circonstances invérifiables » (le mot « overnight ») et « montant élevé » ; le dossier est refusé faute de
+garantie vol, et le score est ramené à 0. Le faux positif le plus grave que nous ayons rencontré est décrit
+ci-dessous : un format de montant mal lu aurait accusé un client honnête.</p>
+
 <h3>Deux erreurs découvertes pendant la validation</h3>
 <p>En préparant ce rapport, nous avons soumis au lecteur de devis des formats que les données du kit ne
 contenaient pas. Deux défauts sont apparus.</p>
@@ -392,21 +509,38 @@ lecteur donne désormais la priorité au TTC. Les deux corrections sont couverte
 sinistre et que la description dit seulement « rayure sur la portière », le type n'est pas reconnu et le
 dossier part en revue humaine alors qu'une prise en charge serait probablement correcte. Une photo réelle,
 sans classifieur installé, conduit au même résultat, cette fois par choix : nous préférons une revue humaine
-inutile à une image devinée. Plus gênant, la zone visible sur une photo n'est pas comparée à la zone déclarée
-par le client ; si le devis ne mentionne pas de zone, une contradiction de ce type peut passer inaperçue.
-Enfin, la mise à zéro du score pour les sinistres exclus, décrite en section 4, peut se discuter : un
+inutile à une image devinée. La détection de photo réutilisée ne voit que l'historique fourni : une photo
+trouvée sur Internet ne sera pas reconnue. Le classifieur VehiDE ne sait pas reconnaître un véhicule intact, car
+toutes les images du jeu sont endommagées. Enfin, la mise à zéro du score pour les sinistres exclus, décrite en section 4, peut se discuter : un
 gestionnaire pourrait vouloir être alerté d'un devis antidaté même sur un dossier refusé.</p>
 
 <!-- ============================================================ 9 -->
 <h2>9. Performances, coût et limites</h2>
 
-<p>Le traitement complet d'un dossier prend environ 5 ms en moyenne, avec un 95<sup>e</sup> centile à 5,1 ms. Environ
-60 % de ce temps sert à valider l'EvidenceStore contre le schéma et à le re-sérialiser avant l'arbitre, et
-environ 30 % à la recherche de clauses ; c'est le prix, faible, de l'arbitre aveugle. Le coût d'exploitation est nul en dehors du
-temps de calcul, puisqu'aucun service payant n'est appelé. L'ajout d'un classifieur d'images exporté au format
-ONNX ajouterait, selon nos estimations, quelques dizaines de millisecondes par photo sur processeur.</p>
+<p>Sur notre machine de mesure (portable de 2016, voir section 6), le traitement complet d'un dossier prend
+10 à 30 ms en médiane selon le jeu et la charge de la machine (jeu de test : médiane 16 ms, 95<sup>e</sup>
+centile 22 ms). La recherche de clauses et la validation du schéma en représentent l'essentiel. Deux
+optimisations ont divisé ce temps par trois environ par rapport à la première version : le validateur JSON Schema
+est construit une seule fois au lieu d'une fois par dossier, et les requêtes TF-IDF sont traitées en un seul
+appel. L'exécution parallèle des agents n'apporte pas de gain mesurable aujourd'hui (16,3 ms contre 16,2 ms en
+séquence) : nos agents ne prennent que quelques millisecondes. Elle deviendra utile avec un modèle de vision ou
+un OCR, qui tourneraient pendant la lecture du devis. Le premier dossier traité après le démarrage paie le
+chargement des bibliothèques (environ 0,4 s) ; l'API fait ce passage au démarrage.</p>
 
-<p>Sur les cas de référence, le taux de revue humaine est de 50 %, conforme à l'attendu. En pratique, notre
+<p>Le coût d'exploitation est nul en dehors du temps de calcul, puisqu'aucun service payant n'est appelé : 0 €
+par dossier. Un ResNet-18 en ONNX sur processeur ajouterait de l'ordre de 20 à 60 ms par photo sur cette même
+machine (estimation, non mesurée sur le modèle entraîné).</p>
+
+<p><b>Classifieur VehiDE.</b> Le notebook entraîne le modèle sur un sous-ensemble de 6 000 images et l'évalue sur
+le split de validation officiel de VehiDE (mAP, F1 micro et macro, exactitude du type principal, exactitude de
+la gravité). Le chemin d'inférence est testé de bout en bout dans VeriClaim avec un modèle ONNX factice, ce qui
+valide les noms d'entrée et de sortie, le prétraitement et le seuil de confiance.
+<span class="todo">Résultats VehiDE à reporter ici après l'exécution du notebook sur Kaggle (fichier
+<code>results/vehide_metrics.json</code>). Si le notebook n'a pas pu être exécuté avant la remise, le dire
+explicitement : le prototype fonctionne alors sans modèle, et toute photo réelle part en revue humaine.</span></p>
+
+<p>Sur les cas de référence, le taux de revue humaine est de 50 %, conforme à l'attendu ; sur le jeu de test, il
+est de 40,9 % pour 45,5 % attendu, l'écart venant du dossier CLM-HO-022. En pratique, notre
 système est volontairement prudent : dans le doute, il renvoie vers un humain. Pour un assureur, ce réglage
 déplace la charge vers les gestionnaires mais limite les décisions automatiques erronées, ce qui nous semble
 le bon compromis pour un premier déploiement.</p>
@@ -414,9 +548,10 @@ le bon compromis pour un premier déploiement.</p>
 <p>Les limites principales tiennent aux données. Quatre cas officiels et un petit jeu de test ne permettent pas
 d'estimer finement l'exactitude réelle ; chaque pourcentage s'accompagne d'une forte incertitude. Les poids de
 fraude n'ont pas été appris. L'analyse des images du kit repose sur leur caractère vectoriel et ne se transpose
-pas aux photographies, pour lesquelles le classifieur VehiDE reste à intégrer
-<span class="todo">(préciser l'état du notebook au moment du rendu)</span>. Enfin, les lexiques utilisés pour
-reconnaître les zones et les types de sinistre ne couvrent que le français et l'anglais.</p>
+pas aux photographies ; pour celles-ci, le classifieur VehiDE estime le type et la gravité du dommage mais pas sa
+zone, que VehiDE n'annote pas. Le jeu de test a été rédigé par l'équipe et l'assistant : il reflète notre lecture
+du contrat. Enfin, les lexiques utilisés pour reconnaître les zones et les types de sinistre ne couvrent que le
+français et l'anglais.</p>
 
 <!-- ============================================================ 10 -->
 <h2>10. Difficultés et pistes d'amélioration</h2>
@@ -434,10 +569,11 @@ chaque membre travaillait dans ses propres répertoires sur la même branche.</p
 
 <p>Les améliorations qui nous paraissent les plus utiles sont, dans l'ordre :</p>
 <ol>
-  <li>intégrer le classifieur VehiDE et comparer la zone visible sur la photo à la zone déclarée ;</li>
+  <li>remplacer le classifieur par un détecteur (YOLO) qui localise le dommage sur la photo, et entraîner une tête « zone du véhicule » sur des images annotées en interne ;</li>
   <li>calibrer les poids de fraude sur un jeu public étiqueté, par exemple « Vehicle Insurance Claim Fraud Detection » sur Kaggle ;</li>
   <li>ajouter une lecture OCR des formulaires et devis scannés, et éventuellement un modèle de langage pour les documents mal formatés, en le limitant à l'extraction et jamais à la décision ;</li>
-  <li>doter les gestionnaires d'un portail où valider ou corriger les décisions, et conserver une trace persistante de chaque traitement ;</li>
+  <li>relier le portail de revue à une base de données partagée et utiliser les décisions des gestionnaires pour recalibrer les seuils ;</li>
+  <li>étendre la détection de photo réutilisée à l'ensemble du portefeuille et à une recherche d'images publiques ;</li>
   <li>agrandir le jeu de test et rapporter des intervalles de confiance.</li>
 </ol>
 
@@ -447,26 +583,28 @@ chaque membre travaillait dans ses propres répertoires sur la même branche.</p
 <p>VeriClaim montre qu'il est possible de trier des sinistres automobiles avec une chaîne entièrement explicable :
 chaque décision s'appuie sur des preuves identifiées, chaque citation est vérifiée, et un dossier incomplet ou
 contradictoire est confié à un humain plutôt que tranché à l'aveugle. Le prototype est rapide, gratuit à
-exécuter et reproductible. Ses limites sont connues et documentées : des poids de fraude fixés à la main, une
-analyse d'images encore dépendante d'un modèle à intégrer, et un volume de données de test trop faible pour des
-conclusions définitives. C'est sur ces trois points que porterait la suite du travail.</p>
+exécuter et reproductible, et le gestionnaire dispose d'une console où il voit, pour chaque dossier, les
+pièces, les preuves, les règles appliquées et les clauses citées, avant de valider ou corriger. Ses limites sont
+connues et documentées : des poids de fraude fixés à la main, une analyse d'images limitée au type et à la
+gravité du dommage, et un volume de données de test trop faible pour des conclusions définitives. C'est sur ces
+trois points que porterait la suite du travail.</p>
 
 <h3>Outils utilisés</h3>
-<p>L'équipe a utilisé un assistant de programmation fondé sur l'IA pendant le développement. Le code a été relu,
-exécuté et testé par l'équipe, qui en assume les choix techniques, et le jeu de test a été rédigé
-indépendamment du code.</p>
+<p>L'équipe a utilisé un assistant de programmation fondé sur l'IA pendant le développement, y compris pour
+rédiger le jeu de test, l'interface web et une partie de ce rapport. Le code a été relu, exécuté et testé par
+l'équipe, qui en assume les choix techniques. Le jeu de test a été figé dans git avant toute lecture du code
+de décision.</p>
 
 <!-- ============================================================ ANNEXE -->
 <h2>Annexe : reproduire les résultats</h2>
-<pre>python3 -m venv .venv
-source .venv/bin/activate
+<pre>python -m venv .venv
+.venv\Scripts\activate            (macOS / Linux : source .venv/bin/activate)
 pip install -r requirements.txt
 
 python -m vericlaim run data/synthetic-dataset/claims.json   # quatre dossiers officiels
-python -m vericlaim evaluate data/synthetic-dataset           # métriques, cas de référence
-python -m vericlaim evaluate data/eval-holdout                # métriques, jeu de test
-python -m pytest -q                                           # 52 tests
-streamlit run app.py                                          # interface de démonstration</pre>
+python -m vericlaim metrics                                   # toutes les métriques, deux jeux
+python -m pytest -q                                           # 75 tests
+python -m vericlaim serve                                     # console : http://127.0.0.1:8000</pre>
 
 </body>
 </html>

@@ -125,14 +125,14 @@ def evaluate_dir(dataset_dir: str | Path, contract_path: str | Path, out_dir: st
         par, seq = [], []
         for _ in range(TIMING_REPEATS):
             t0 = time.perf_counter()
-            process_claim(raw, dataset_dir, policies, retriever, history)
+            _, warm = process_claim(raw, dataset_dir, policies, retriever, history)
             par.append((time.perf_counter() - t0) * 1000)
             t0 = time.perf_counter()
             process_claim(raw, dataset_dir, policies, retriever, history, parallel=False)
             seq.append((time.perf_counter() - t0) * 1000)
         latencies.append(statistics.median(par))
         seq_latencies.append(statistics.median(seq))
-        for k, v in d.timings_ms.items():
+        for k, v in warm.timings_ms.items():  # execution "a chaud" (le premier passage paie les imports)
             if k != "total":
                 stage_ms[k].append(v)
         for e in d.errors:

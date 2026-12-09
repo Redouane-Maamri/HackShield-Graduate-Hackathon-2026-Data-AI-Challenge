@@ -69,19 +69,19 @@
     "fraud_false_negatives": [],
     "wrong_cases": [],
     "latency_ms": {
-      "p50": 26.185,
-      "p95": 27.934,
-      "mean": 23.407,
-      "sequential_p50": 29.785,
+      "p50": 27.245,
+      "p95": 35.049,
+      "mean": 24.716,
+      "sequential_p50": 30.481,
       "repeats_per_claim": 15,
       "by_stage_mean": {
-        "intake": 0.645,
-        "agents": 10.56,
-        "policy_history": 0.098,
-        "consistency_fraud": 0.995,
-        "contract": 8.247,
-        "schema": 14.54,
-        "arbiter": 21.188
+        "intake": 0.613,
+        "agents": 4.48,
+        "policy_history": 0.075,
+        "consistency_fraud": 0.988,
+        "contract": 10.572,
+        "schema": 10.203,
+        "arbiter": 1.785
       }
     },
     "errors_by_stage": {},
@@ -378,7 +378,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 27.934,
+      "latency_ms": 35.049,
       "explanation": "Collision couverte. Montant eligible = devis 1850 EUR - franchise 300 EUR = 1550 EUR (clauses C-01 et C-05)."
     },
     {
@@ -405,7 +405,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 26.185,
+      "latency_ms": 27.245,
       "explanation": "Revue humaine : devis de reparation manquant(e). Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
     },
     {
@@ -436,7 +436,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 21.18,
+      "latency_ms": 23.658,
       "explanation": "Revue fraude : contradictions materielles entre les pieces (amount_mismatch_x2, estimate_before_incident, high_amount, vague_circumstances). Ces signaux ne constituent pas une preuve de fraude (clause C-04) ; un gestionnaire doit verifier."
     },
     {
@@ -465,7 +465,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 18.329,
+      "latency_ms": 12.912,
       "explanation": "Non couvert : une panne mecanique sans collision assuree est exclue (clause C-02)."
     }
   ]
