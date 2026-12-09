@@ -1,0 +1,10 @@
+{
+  "_note": "Valeurs relevees a la main en lisant chaque piece, sans executer les agents. Meme format que data/eval-holdout/extraction-labels.json.",
+  "documents": {
+    "../sample-claim/repair-estimate.txt": {"amount_eur": 1850, "estimate_date": "2026-11-18", "zones": ["front", "left", "side"]}
+  },
+  "images": {
+    "../sample-claim/damage-left-side.svg": {"damage_visible": true, "zones": ["front", "left", "side"]},
+    "../sample-claim/damage-front-bumper.svg": {"damage_visible": false, "zones": null}
+  }
+}

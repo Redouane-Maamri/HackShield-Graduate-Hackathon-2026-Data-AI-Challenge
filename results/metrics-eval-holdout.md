@@ -17,9 +17,42 @@ Genere par `python -m vericlaim evaluate`. Ne pas modifier a la main.
 | Detection revue fraude (P / R / F1) | 1.0 / 1.0 / 1.0 |
 | Faux positifs fraude | aucun |
 | Faux negatifs fraude | aucun |
-| Latence p50 / p95 (ms, agents en parallele) | 16.345 / 22.359 |
-| Latence p50 agents en sequence (ms) | 16.242 |
+| Latence p50 / p95 (ms, agents en parallele) | 1.553 / 1.662 |
+| Latence p50 agents en sequence (ms) | 1.469 |
 | Cout estime par dossier | 0.0 EUR |
+
+## Extraction : valeurs lues dans les pieces (comparees a extraction-labels.json)
+
+23 pieces, 59 champs : **58 / 59 exacts (0.983)**. Pieces illisibles correctement refusees : 2 / 2.
+
+| Champ | Exacts | Exactitude |
+|---|---|---|
+| document.amount_eur | 17 / 17 | 1.0 |
+| document.estimate_date | 17 / 17 | 1.0 |
+| document.zones | 16 / 17 | 0.941 |
+| image.damage_visible | 4 / 4 | 1.0 |
+| image.zones | 4 / 4 | 1.0 |
+
+Ecarts :
+
+- `docs/est-ho-014.txt` (document.zones) : attendu ['front'], lu []
+
+## Exploitation : execution des agents
+
+| Agent | Executions | OK | Probleme signale | Plantage | Taux de plantage |
+|---|---|---|---|---|---|
+| document_agent | 18 | 17 | 1 | 0 | 0.0 |
+| form_agent | 22 | 22 | 0 | 0 | 0.0 |
+| image_agent | 17 | 17 | 0 | 0 | 0.0 |
+
+Erreurs de schema : 0. Decisions rejetees par le controle des citations : 0. Sorties regenerees : 0 (Chaine deterministe : une sortie invalide est rejetee et envoyee en revue, jamais regeneree.)
+
+## Les citations soutiennent-elles la conclusion ?
+
+Verificateur independant de l'arbitre : il refait le raisonnement a partir des seules preuves citees (ex. devis cite - franchise citee = montant accorde ; date citee hors periode citee).
+
+- Decisions entierement soutenues : **22 / 22** (1.0)
+- Preuves citees pertinentes pour la regle appliquee : 1.0 (113 citations)
 
 ## Matrice de confusion du routage (lignes = attendu, colonnes = predit)
 

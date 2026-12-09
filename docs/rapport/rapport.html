@@ -80,13 +80,13 @@
     <li><span>3. Données et sources</span><span>5</span></li>
     <li><span>4. Méthodes et technologies</span><span>6</span></li>
     <li><span>5. Modifications du projet de départ</span><span>8</span></li>
-    <li><span>6. Protocole d'évaluation</span><span>8</span></li>
-    <li><span>7. Résultats</span><span>9</span></li>
-    <li><span>8. Analyse des erreurs</span><span>11</span></li>
-    <li><span>9. Performances, coût et limites</span><span>12</span></li>
-    <li><span>10. Difficultés et pistes d'amélioration</span><span>13</span></li>
-    <li><span>11. Conclusion</span><span>13</span></li>
-    <li><span>Annexe : reproduire les résultats</span><span>14</span></li>
+    <li><span>6. Protocole d'évaluation</span><span>9</span></li>
+    <li><span>7. Résultats</span><span>10</span></li>
+    <li><span>8. Analyse des erreurs</span><span>13</span></li>
+    <li><span>9. Performances, coût et limites</span><span>14</span></li>
+    <li><span>10. Difficultés et pistes d'amélioration</span><span>15</span></li>
+    <li><span>11. Conclusion</span><span>16</span></li>
+    <li><span>Annexe : reproduire les résultats</span><span>16</span></li>
   </ol>
 </div>
 
@@ -327,7 +327,7 @@ grille d'évaluation. Nos ajouts se répartissent ainsi :</p>
   <tr><td><code>vericlaim/</code></td><td>Le prototype : validation, agents, cohérence, fraude, contrat, arbitre, orchestration, évaluation, courrier, ligne de commande</td></tr>
   <tr><td><code>api.py</code>, <code>web/</code></td><td>API FastAPI et console du gestionnaire : boîte de réception, vue dossier, simulation de cas dégradé, file de revue avec piste d'audit, tableau de bord d'évaluation</td></tr>
   <tr><td><code>app.py</code></td><td>Première interface (Streamlit), conservée</td></tr>
-  <tr><td><code>tests/</code></td><td>75 tests automatisés</td></tr>
+  <tr><td><code>tests/</code></td><td>85 tests automatisés</td></tr>
   <tr><td><code>results/</code></td><td>Exemple de décision, métriques des deux jeux, métriques du moteur initial (v0) sur le jeu de test</td></tr>
   <tr><td><code>data/eval-holdout/</code></td><td>Jeu de test de 22 dossiers, son générateur et un historique de sinistres réglés</td></tr>
   <tr><td><code>notebooks/</code></td><td>Entraînement du classifieur VehiDE et export ONNX (Kaggle)</td></tr>
@@ -427,6 +427,27 @@ quatre dossiers contradictoires partent en revue fraude, jamais en refus. Sur 22
 pourcentage représente moins d'un dossier : ces chiffres valident la chaîne, ils ne mesurent pas une exactitude
 en production.</p>
 
+<h3>Extraction, exécution des agents et soutien des citations</h3>
+<p>Une décision juste peut reposer sur une lecture fausse. Nous avons donc mesuré séparément les étapes
+intermédiaires (module <code>vericlaim/quality.py</code>). Pour l'extraction, nous avons relevé à la main, sans
+exécuter les agents, les valeurs de chaque pièce du jeu de test : montant, date et zone de chaque devis, présence et
+zone du dommage sur chaque image (<code>extraction-labels.json</code>). Sur 59 champs, 58 sont lus correctement.
+Les montants et les dates sont exacts à 100 %, y compris le format européen, le total HT/TTC et le devis PDF. Le
+seul écart est un devis de pare-brise dont la zone n'est pas reconnue, car « pare-brise » ne figure pas dans notre
+lexique des zones. Les deux pièces illisibles (fichier corrompu, format .docx) ne produisent aucune valeur et
+laissent une erreur visible.</p>
+<p>Côté exploitation, sur 57 exécutions d'agents, aucun plantage n'a eu lieu ; l'agent devis signale un problème une
+fois, sur le fichier corrompu. Le schéma n'a jamais été violé et aucune décision n'a été rejetée par le contrôle des
+citations. Comme la chaîne est déterministe, aucune sortie n'est régénérée : une sortie invalide est rejetée et
+part en revue.</p>
+<p>Enfin, une citation qui existe ne prouve pas qu'elle soutient la conclusion. Un vérificateur indépendant de
+l'arbitre refait le raisonnement à partir des seules preuves citées : le devis cité moins la franchise citée doit
+donner le montant accordé, la date citée doit être hors de la période citée pour un refus C-01, le type cité doit
+être absent des garanties citées, et chaque preuve citée doit porter sur la règle appliquée. Les 22 décisions sont
+entièrement soutenues (113 citations, toutes pertinentes). Pour vérifier que ce contrôle n'est pas complaisant,
+dix tests lui soumettent des décisions volontairement faussées (franchise oubliée, clause retirée, preuve hors
+sujet, période modifiée, agent en panne) : il les signale toutes.</p>
+
 <h3>Sensibilité des seuils et score de fraude seul</h3>
 <p>Faire varier le seuil de revue fraude de 0,3 à 0,7 et le seuil de doute de 0,2 à 0,4 ne change aucune
 orientation sur le jeu de test : les quatre dossiers suspects sont envoyés en revue par les contradictions
@@ -443,8 +464,8 @@ contradictions matérielles et le score. Le seuil de 0,5 pourrait descendre à 0
 nous ne l'avons pas modifié, faute de données pour confirmer ce choix.</p>
 
 <h3>Robustesse</h3>
-<p>Les 75 tests automatisés passent : 11 sur les cas de référence, 13 sur la traçabilité, 18 sur les cas
-dégradés, 14 sur les nouvelles modalités, 8 sur l'API et la revue, 7 tests unitaires et 4 sur le courrier. Dans chaque cas dégradé, le dossier est orienté vers une
+<p>Les 85 tests automatisés passent : 11 sur les cas de référence, 13 sur la traçabilité, 18 sur les cas
+dégradés, 14 sur les nouvelles modalités, 8 sur l'API et la revue, 10 sur les mesures de qualité, 7 tests unitaires et 4 sur le courrier. Dans chaque cas dégradé, le dossier est orienté vers une
 revue humaine avec une erreur nommée, à l'exception de deux situations où une issue automatique est correcte :
 le sinistre hors période, refusé avec la clause C-01, et le léger écart de montant, accepté sur la base du
 devis.</p>
@@ -517,12 +538,13 @@ gestionnaire pourrait vouloir être alerté d'un devis antidaté même sur un do
 <!-- ============================================================ 9 -->
 <h2>9. Performances, coût et limites</h2>
 
-<p>Sur notre machine de mesure (portable de 2016, voir section 6), le traitement complet d'un dossier prend
-10 à 30 ms en médiane selon le jeu et la charge de la machine (jeu de test : médiane 16 ms, 95<sup>e</sup>
-centile 22 ms). La recherche de clauses et la validation du schéma en représentent l'essentiel. Deux
+<p>La latence dépend fortement de la machine. Sur un portable de 2016 (voir section 6), le traitement complet
+d'un dossier prend 10 à 30 ms en médiane selon le jeu et la charge (jeu de test : médiane 16 ms, 95<sup>e</sup>
+centile 22 ms). Sur un Mac plus récent, qui a produit les fichiers actuels de <code>results/</code>, la médiane
+descend à 1,6 ms et le 95<sup>e</sup> centile à 1,7 ms. La recherche de clauses et la validation du schéma en représentent l'essentiel. Deux
 optimisations ont divisé ce temps par trois environ par rapport à la première version : le validateur JSON Schema
 est construit une seule fois au lieu d'une fois par dossier, et les requêtes TF-IDF sont traitées en un seul
-appel. L'exécution parallèle des agents n'apporte pas de gain mesurable aujourd'hui (16,3 ms contre 16,2 ms en
+appel. L'exécution parallèle des agents n'apporte pas de gain mesurable aujourd'hui (sur le portable, 16,3 ms contre 16,2 ms en
 séquence) : nos agents ne prennent que quelques millisecondes. Elle deviendra utile avec un modèle de vision ou
 un OCR, qui tourneraient pendant la lecture du devis. Le premier dossier traité après le démarrage paie le
 chargement des bibliothèques (environ 0,4 s) ; l'API fait ce passage au démarrage.</p>
@@ -603,7 +625,7 @@ pip install -r requirements.txt
 
 python -m vericlaim run data/synthetic-dataset/claims.json   # quatre dossiers officiels
 python -m vericlaim metrics                                   # toutes les métriques, deux jeux
-python -m pytest -q                                           # 75 tests
+python -m pytest -q                                           # 85 tests
 python -m vericlaim serve                                     # console : http://127.0.0.1:8000</pre>
 
 </body>

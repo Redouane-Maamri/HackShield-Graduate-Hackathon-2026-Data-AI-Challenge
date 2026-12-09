@@ -11,8 +11,9 @@ Prototype de tri de sinistres automobiles : à partir d'un dossier (formulaire, 
 | Revue fraude — précision / rappel / F1 | 1,00 / 1,00 / 1,00 | 1,00 / 1,00 / 1,00 (v0 : 1,00 / 0,50 / 0,67) |
 | Taux de revue humaine (prédit / attendu) | 50 % / 50 % | 40,9 % / 45,5 % |
 | Clauses obligatoires citées · citations invalides | 100 % · 0 | 100 % · 0 |
-| Latence médiane · coût | ≈ 5-30 ms / dossier · **0 €** (100 % local) | |
-| Tests automatisés | **75 / 75** | |
+| Latence médiane · coût | ≈ 1,5-30 ms / dossier selon la machine · **0 €** (100 % local) | |
+| Extraction (champs lus correctement) · citations qui soutiennent la décision | 6 / 6 · 4 / 4 | 58 / 59 · 22 / 22 |
+| Tests automatisés | **85 / 85** | |
 
 Détail et erreurs : [results/metrics-eval-holdout.md](results/metrics-eval-holdout.md), [results/metrics-synthetic-dataset.md](results/metrics-synthetic-dataset.md), moteur initial : [results/metrics-eval-holdout-v0-baseline.md](results/metrics-eval-holdout-v0-baseline.md). Protocole du jeu de test : [data/eval-holdout/README.md](data/eval-holdout/README.md).
 
@@ -63,7 +64,7 @@ python -m vericlaim run data/sample-claim/claim.json              # dossier dém
 python -m vericlaim run data/synthetic-dataset/claims.json --json # décisions complètes
 python -m vericlaim metrics                                       # les deux jeux + toutes les métriques du rapport
 python -m vericlaim evaluate data/eval-holdout                    # un seul jeu
-python -m pytest -q                                               # 75 tests
+python -m pytest -q                                               # 85 tests
 python docs/rapport/build_pdf.py                                  # régénère le PDF du rapport (Edge/Chrome)
 ```
 

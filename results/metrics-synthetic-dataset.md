@@ -17,9 +17,38 @@ Genere par `python -m vericlaim evaluate`. Ne pas modifier a la main.
 | Detection revue fraude (P / R / F1) | 1.0 / 1.0 / 1.0 |
 | Faux positifs fraude | aucun |
 | Faux negatifs fraude | aucun |
-| Latence p50 / p95 (ms, agents en parallele) | 27.245 / 35.049 |
-| Latence p50 agents en sequence (ms) | 30.481 |
+| Latence p50 / p95 (ms, agents en parallele) | 1.582 / 1.66 |
+| Latence p50 agents en sequence (ms) | 1.481 |
 | Cout estime par dossier | 0.0 EUR |
+
+## Extraction : valeurs lues dans les pieces (comparees a extraction-labels.json)
+
+3 pieces, 6 champs : **6 / 6 exacts (1.0)**. Pieces illisibles correctement refusees : 0 / 0.
+
+| Champ | Exacts | Exactitude |
+|---|---|---|
+| document.amount_eur | 1 / 1 | 1.0 |
+| document.estimate_date | 1 / 1 | 1.0 |
+| document.zones | 1 / 1 | 1.0 |
+| image.damage_visible | 2 / 2 | 1.0 |
+| image.zones | 1 / 1 | 1.0 |
+
+## Exploitation : execution des agents
+
+| Agent | Executions | OK | Probleme signale | Plantage | Taux de plantage |
+|---|---|---|---|---|---|
+| document_agent | 3 | 3 | 0 | 0 | 0.0 |
+| form_agent | 4 | 4 | 0 | 0 | 0.0 |
+| image_agent | 3 | 3 | 0 | 0 | 0.0 |
+
+Erreurs de schema : 0. Decisions rejetees par le controle des citations : 0. Sorties regenerees : 0 (Chaine deterministe : une sortie invalide est rejetee et envoyee en revue, jamais regeneree.)
+
+## Les citations soutiennent-elles la conclusion ?
+
+Verificateur independant de l'arbitre : il refait le raisonnement a partir des seules preuves citees (ex. devis cite - franchise citee = montant accorde ; date citee hors periode citee).
+
+- Decisions entierement soutenues : **4 / 4** (1.0)
+- Preuves citees pertinentes pour la regle appliquee : 1.0 (22 citations)
 
 ## Matrice de confusion du routage (lignes = attendu, colonnes = predit)
 

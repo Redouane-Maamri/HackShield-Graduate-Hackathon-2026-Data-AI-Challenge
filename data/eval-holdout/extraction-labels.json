@@ -1,0 +1,31 @@
+{
+  "_note": "Valeurs relevees a la main en lisant chaque piece (texte du devis, titre et description de chaque image), sans executer les agents. Zones exprimees dans le vocabulaire de l'EvidenceStore : front, rear, left, right, side. null = champ non etiquete. readable=false : la piece ne doit produire aucune valeur et doit laisser une erreur visible.",
+  "documents": {
+    "../sample-claim/repair-estimate.txt": {"amount_eur": 1850, "estimate_date": "2026-11-18", "zones": ["front", "left", "side"]},
+    "docs/est-ho-001.txt": {"amount_eur": 1420, "estimate_date": "2026-09-03", "zones": ["front", "left", "side"]},
+    "docs/est-ho-002.txt": {"amount_eur": 2340, "estimate_date": "2026-10-06", "zones": ["front", "left", "side"]},
+    "docs/est-ho-003.txt": {"amount_eur": 1800, "estimate_date": "2026-08-12", "zones": ["rear"]},
+    "docs/est-ho-004.txt": {"amount_eur": 3050, "estimate_date": "2026-07-16", "zones": ["front"]},
+    "docs/est-ho-005.txt": {"amount_eur": 2150, "estimate_date": "2026-11-04", "zones": ["front", "left", "side"]},
+    "docs/est-ho-007.txt": {"amount_eur": 1240, "estimate_date": "2026-10-20", "zones": ["rear"]},
+    "docs/est-ho-009.txt": {"amount_eur": 1980, "estimate_date": "2026-10-02", "zones": ["front", "left", "side"]},
+    "docs/est-ho-010.txt": {"amount_eur": 7900, "estimate_date": "2026-11-10", "zones": ["front", "left", "side"]},
+    "docs/est-ho-011.txt": {"amount_eur": 2600, "estimate_date": "2026-09-23", "zones": ["rear"]},
+    "docs/est-ho-012.txt": {"amount_eur": 1650, "estimate_date": "2026-11-15", "zones": ["front", "left", "side"]},
+    "docs/est-ho-013.txt": {"amount_eur": 2780, "estimate_date": "2026-10-29", "zones": []},
+    "docs/est-ho-014.txt": {"amount_eur": 690, "estimate_date": "2026-09-09", "zones": ["front"]},
+    "docs/est-ho-016.txt": {"amount_eur": 1500, "estimate_date": "2026-04-12", "zones": ["front", "left", "side"]},
+    "docs/est-ho-017.txt": {"amount_eur": 1320, "estimate_date": "2026-10-24", "zones": ["rear"]},
+    "docs/est-ho-018.txt": {"readable": false},
+    "docs/est-ho-019.docx": {"readable": false},
+    "docs/est-ho-020.txt": {"amount_eur": 1100, "estimate_date": "2026-08-30", "zones": ["front"]},
+    "docs/est-ho-021.pdf": {"amount_eur": 1960, "estimate_date": "2026-10-14", "zones": ["rear"]},
+    "docs/est-ho-022.txt": {"amount_eur": 1725, "estimate_date": "2026-11-21", "zones": ["rear"]}
+  },
+  "images": {
+    "../sample-claim/damage-left-side.svg": {"damage_visible": true, "zones": ["front", "left", "side"]},
+    "docs/photo-front-damage.svg": {"damage_visible": true, "zones": ["front"]},
+    "docs/photo-rear-damage.svg": {"damage_visible": true, "zones": ["rear"]},
+    "docs/photo-door-ho012.svg": {"damage_visible": true, "zones": ["front", "left", "side"]}
+  }
+}

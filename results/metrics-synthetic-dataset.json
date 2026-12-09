@@ -69,22 +69,102 @@
     "fraud_false_negatives": [],
     "wrong_cases": [],
     "latency_ms": {
-      "p50": 27.245,
-      "p95": 35.049,
-      "mean": 24.716,
-      "sequential_p50": 30.481,
+      "p50": 1.582,
+      "p95": 1.66,
+      "mean": 1.507,
+      "sequential_p50": 1.481,
       "repeats_per_claim": 15,
       "by_stage_mean": {
-        "intake": 0.613,
-        "agents": 4.48,
-        "policy_history": 0.075,
-        "consistency_fraud": 0.988,
-        "contract": 10.572,
-        "schema": 10.203,
-        "arbiter": 1.785
+        "intake": 0.037,
+        "agents": 0.235,
+        "policy_history": 0.01,
+        "consistency_fraud": 0.115,
+        "contract": 0.475,
+        "schema": 0.482,
+        "arbiter": 0.147
       }
     },
     "errors_by_stage": {},
+    "extraction": {
+      "pieces_checked": 3,
+      "fields_checked": 6,
+      "fields_correct": 6,
+      "overall_accuracy": 1.0,
+      "per_field": {
+        "document.amount_eur": {
+          "n": 1,
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "document.estimate_date": {
+          "n": 1,
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "document.zones": {
+          "n": 1,
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "image.damage_visible": {
+          "n": 2,
+          "correct": 2,
+          "accuracy": 1.0
+        },
+        "image.zones": {
+          "n": 1,
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "mismatches": [],
+      "unreadable_refused": {
+        "expected": 0,
+        "correct": 0,
+        "cases": [],
+        "rate": null
+      }
+    },
+    "agent_health": {
+      "per_agent": {
+        "document_agent": {
+          "runs": 3,
+          "ok": 3,
+          "warning": 0,
+          "crash": 0,
+          "crash_rate": 0.0,
+          "problem_rate": 0.0
+        },
+        "form_agent": {
+          "runs": 4,
+          "ok": 4,
+          "warning": 0,
+          "crash": 0,
+          "crash_rate": 0.0,
+          "problem_rate": 0.0
+        },
+        "image_agent": {
+          "runs": 3,
+          "ok": 3,
+          "warning": 0,
+          "crash": 0,
+          "crash_rate": 0.0,
+          "problem_rate": 0.0
+        }
+      },
+      "schema_errors": 0,
+      "citation_rejections": 0,
+      "regenerated_outputs": 0,
+      "regeneration_note": "Chaine deterministe : une sortie invalide est rejetee et envoyee en revue, jamais regeneree."
+    },
+    "citation_support": {
+      "decisions_checked": 4,
+      "decisions_fully_supported": 4,
+      "supported_decision_rate": 1.0,
+      "evidence_citations_checked": 22,
+      "pertinent_citation_rate": 1.0,
+      "unsupported": []
+    },
     "estimated_cost_eur_per_claim": 0.0,
     "cost_note": "Execution 100 % locale (aucun appel API payant). Cout = temps CPU negligeable."
   },
@@ -378,7 +458,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 35.049,
+      "latency_ms": 1.582,
       "explanation": "Collision couverte. Montant eligible = devis 1850 EUR - franchise 300 EUR = 1550 EUR (clauses C-01 et C-05)."
     },
     {
@@ -405,7 +485,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 27.245,
+      "latency_ms": 1.355,
       "explanation": "Revue humaine : devis de reparation manquant(e). Une piece manquante ne prouve pas une fraude (clause C-03) ; le risque de fraude n'est pas evalue."
     },
     {
@@ -436,7 +516,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 23.658,
+      "latency_ms": 1.66,
       "explanation": "Revue fraude : contradictions materielles entre les pieces (amount_mismatch_x2, estimate_before_incident, high_amount, vague_circumstances). Ces signaux ne constituent pas une preuve de fraude (clause C-04) ; un gestionnaire doit verifier."
     },
     {
@@ -465,7 +545,7 @@
       "citation_rejected": false,
       "has_citation": true,
       "errors": [],
-      "latency_ms": 12.912,
+      "latency_ms": 1.429,
       "explanation": "Non couvert : une panne mecanique sans collision assuree est exclue (clause C-02)."
     }
   ]

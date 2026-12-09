@@ -25,6 +25,7 @@ from vericlaim.history import HistoryIndex
 from vericlaim.intake import load_claims, load_policies
 from vericlaim.models import ErrorCode, EvidenceStore
 from vericlaim.pipeline import process_claim
+from vericlaim import quality
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTES = ["automatic", "human_review", "fraud_review"]
@@ -120,6 +121,7 @@ def evaluate_dir(dataset_dir: str | Path, contract_path: str | Path, out_dir: st
     rows, latencies, seq_latencies, stage_errors = [], [], [], Counter()
     stage_ms: dict[str, list[float]] = defaultdict(list)
     stores: dict[str, EvidenceStore] = {}
+    decisions: list = []
     for raw in load_claims(dataset_dir / "claims.json"):
         store, d = process_claim(raw, dataset_dir, policies, retriever, history)
         par, seq = [], []
@@ -137,6 +139,7 @@ def evaluate_dir(dataset_dir: str | Path, contract_path: str | Path, out_dir: st
                 stage_ms[k].append(v)
         for e in d.errors:
             stage_errors[f"{e.stage}:{e.code.value}"] += 1
+        decisions.append((d, store))
         if store:
             stores[d.claim_id] = store
         exp = expected.get(d.claim_id, {})
@@ -205,6 +208,9 @@ def evaluate_dir(dataset_dir: str | Path, contract_path: str | Path, out_dir: st
                        "repeats_per_claim": TIMING_REPEATS,
                        "by_stage_mean": {k: _r(statistics.mean(v)) for k, v in stage_ms.items()}},
         "errors_by_stage": dict(stage_errors),
+        "extraction": quality.extraction_accuracy(stores, quality.load_labels(dataset_dir)),
+        "agent_health": quality.agent_health([d for d, _ in decisions]),
+        "citation_support": quality.citation_support(decisions),
         "estimated_cost_eur_per_claim": COST_PER_CLAIM_EUR,
         "cost_note": "Execution 100 % locale (aucun appel API payant). Cout = temps CPU negligeable.",
     }
@@ -248,6 +254,7 @@ def to_markdown(report: dict) -> str:
         f"| Latence p50 / p95 (ms, agents en parallele) | {lat['p50']} / {lat['p95']} |",
         f"| Latence p50 agents en sequence (ms) | {lat['sequential_p50']} |",
         f"| Cout estime par dossier | {s['estimated_cost_eur_per_claim']} EUR |", "",
+        *quality_markdown(s), "",
         "## Matrice de confusion du routage (lignes = attendu, colonnes = predit)", "",
         "| attendu \\ predit | " + " | ".join(ROUTES) + " |", "|---|" + "---|" * len(ROUTES),
         *(f"| {e} | " + " | ".join(str(s['route_confusion_matrix'][e][p]) for p in ROUTES) + " |" for e in ROUTES),
@@ -283,3 +290,41 @@ def to_markdown(report: dict) -> str:
             lines.append(f"- **{r['claim_id']}** ({r['scenario']}) : attendu {r['expected_decision']} / "
                          f"{r['expected_route']}, obtenu {r['decision']} / {r['route']}. {r['explanation']}")
     return "\n".join(lines) + "\n"
+
+
+def quality_markdown(s: dict) -> list[str]:
+    """Extraction, execution des agents et soutien des citations (RESULTS_EXPECTATIONS.md)."""
+    lines = []
+    ex = s.get("extraction")
+    if ex:
+        ur = ex["unreadable_refused"]
+        lines += ["## Extraction : valeurs lues dans les pieces (comparees a extraction-labels.json)", "",
+                  f"{ex['pieces_checked']} pieces, {ex['fields_checked']} champs : "
+                  f"**{ex['fields_correct']} / {ex['fields_checked']} exacts ({ex['overall_accuracy']})**. "
+                  f"Pieces illisibles correctement refusees : {ur['correct']} / {ur['expected']}.", "",
+                  "| Champ | Exacts | Exactitude |", "|---|---|---|",
+                  *(f"| {k} | {v['correct']} / {v['n']} | {v['accuracy']} |" for k, v in ex["per_field"].items())]
+        if ex["mismatches"]:
+            lines += ["", "Ecarts :", ""]
+            lines += [f"- `{m['piece']}` ({m['field']}) : attendu {m['expected']}, lu {m['extracted']}"
+                      for m in ex["mismatches"]]
+        lines.append("")
+    ah = s["agent_health"]
+    lines += ["## Exploitation : execution des agents", "",
+              "| Agent | Executions | OK | Probleme signale | Plantage | Taux de plantage |",
+              "|---|---|---|---|---|---|",
+              *(f"| {k} | {v['runs']} | {v['ok']} | {v['warning']} | {v['crash']} | {v['crash_rate']} |"
+                for k, v in ah["per_agent"].items()),
+              "", f"Erreurs de schema : {ah['schema_errors']}. Decisions rejetees par le controle des citations : "
+                  f"{ah['citation_rejections']}. Sorties regenerees : {ah['regenerated_outputs']} "
+                  f"({ah['regeneration_note']})", ""]
+    cs = s["citation_support"]
+    lines += ["## Les citations soutiennent-elles la conclusion ?", "",
+              "Verificateur independant de l'arbitre : il refait le raisonnement a partir des seules preuves citees "
+              "(ex. devis cite - franchise citee = montant accorde ; date citee hors periode citee).", "",
+              f"- Decisions entierement soutenues : **{cs['decisions_fully_supported']} / {cs['decisions_checked']}** "
+              f"({cs['supported_decision_rate']})",
+              f"- Preuves citees pertinentes pour la regle appliquee : {cs['pertinent_citation_rate']} "
+              f"({cs['evidence_citations_checked']} citations)"]
+    lines += [f"- **{u['claim_id']}** (regle {u['rule']}) : {'; '.join(u['problems'])}" for u in cs["unsupported"]]
+    return lines
