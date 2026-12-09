@@ -1,0 +1,8 @@
+* text=auto
+*.pdf binary
+*.docx binary
+*.png binary
+*.jpg binary
+*.pt binary
+*.onnx binary
+data/eval-holdout/docs/est-ho-018.txt binary
