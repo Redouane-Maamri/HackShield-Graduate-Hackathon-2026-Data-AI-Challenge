@@ -16,3 +16,4 @@ participants-email-list*.txt
 results/runs/
 *.onnx
 models/
+var/

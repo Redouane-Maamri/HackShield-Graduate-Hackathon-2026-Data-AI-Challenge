@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeriClaim · ATLASMIND</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2300008f'/%3E%3Cpath d='M19 5 13 27' stroke='%23ff1721' stroke-width='3'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#/inbox" aria-label="VeriClaim, accueil">
+      <span class="name">VeriClaim</span><span class="slash" aria-hidden="true"></span><span class="team">ATLASMIND</span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#/inbox" data-nav="inbox">Dossiers</a>
+      <a href="#/review" data-nav="review">File de revue <span class="count" id="review-count">–</span></a>
+      <a href="#/metrics" data-nav="metrics">Évaluation</a>
+    </nav>
+    <div class="meta">
+      <span class="tag-synth">DONNÉES SYNTHÉTIQUES</span>
+      <span id="clock" class="mono"></span>
+    </div>
+  </header>
+  <main id="view" aria-live="polite"><div class="loading">Chargement…</div></main>
+  <footer>
+    <span>VeriClaim — prototype HackShield 2026 · aucune donnée réelle · décisions déterministes, sans LLM</span>
+    <span>Un signal de fraude n'est jamais une preuve (clause C-04) : la décision finale revient au gestionnaire.</span>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

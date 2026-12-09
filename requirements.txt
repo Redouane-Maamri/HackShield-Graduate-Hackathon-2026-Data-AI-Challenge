@@ -1,4 +1,4 @@
-# Versions figees : memes resultats sur toutes les machines. streamlit = demo uniquement.
+# Versions figees : memes resultats sur toutes les machines. fastapi/uvicorn = API + interface web ; streamlit = ancienne demo.
 pydantic==2.14.4
 scikit-learn==1.9.1
 numpy==2.5.5
@@ -7,3 +7,6 @@ pypdf==7.3.1
 jsonschema==4.26.0
 pytest==9.2.0
 streamlit==1.68.0
+fastapi==0.166.0
+uvicorn==0.56.0
+httpx==0.29.0
