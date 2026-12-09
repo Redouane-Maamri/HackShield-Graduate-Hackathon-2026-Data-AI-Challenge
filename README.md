@@ -10,7 +10,7 @@ Prototype de tri de sinistres automobiles : à partir d'un dossier (formulaire +
 | Décision + routage exacts | **4 / 4** |
 | Clauses obligatoires citées | **100 %** |
 | Citations invalides | **0** |
-| Tests automatisés | **47 / 47** (dont 17 perturbations) |
+| Tests automatisés | **51 / 51** (dont 17 perturbations) |
 | Latence moyenne | **≈ 5 ms / dossier**, coût **0 €** (100 % local) |
 
 Détail : [results/metrics-synthetic-dataset.md](results/metrics-synthetic-dataset.md). Ces 4 cas ont servi au développement ; les métriques honnêtes sont calculées sur le jeu caché `data/eval-holdout/` (cas rédigés sans lire le code).
@@ -47,7 +47,12 @@ python -m vericlaim evaluate data/eval-holdout
 
 # Tests
 python -m pytest -q
+
+# Démonstration (interface web, http://localhost:8501)
+streamlit run app.py
 ```
+
+La démo montre, pour chaque dossier : les pièces jointes, l'EvidenceStore (preuves citées marquées), les contradictions et les signaux de fraude pondérés, la décision avec citations vérifiées, le brouillon de lettre au client et les erreurs. La barre latérale permet de créer un **cas dégradé** en direct (retirer une pièce, changer la date ou le montant).
 
 Exemple de sortie : [results/example-decision.json](results/example-decision.json).
 
@@ -78,6 +83,8 @@ dossier ─► intake (validation) ─► agents spécialistes ─────�
 | [vericlaim/contract.py](vericlaim/contract.py) | Retrouve les clauses pertinentes (TF-IDF) et les dépose dans l'EvidenceStore | oui |
 | [vericlaim/arbiter.py](vericlaim/arbiter.py) | Décide à partir de l'EvidenceStore seul ; rejette toute citation inexistante | oui |
 | [vericlaim/pipeline.py](vericlaim/pipeline.py) | Orchestrateur : étapes, erreurs, chronométrage | oui |
+| [vericlaim/letter.py](vericlaim/letter.py) | Brouillon de lettre au client, sans accusation | oui |
+| [app.py](app.py) | Interface de démonstration (Streamlit) | - |
 
 ### Règles non négociables respectées
 - **Arbitre aveugle** : `arbiter.decide(store)` ne reçoit que l'EvidenceStore ; le test `test_arbiter_is_blind` supprime les pièces du disque et vérifie que la décision est identique.
