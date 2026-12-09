@@ -38,7 +38,8 @@ def browser() -> str:
 def render(html: str, out: Path) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "rapport.html"
-        src.write_text(html, "utf-8")
+        # base : les images (../screenshots/...) se resolvent depuis docs/rapport/
+        src.write_text(html.replace("<head>", f'<head><base href="{HERE.as_uri()}/">', 1), "utf-8")
         subprocess.run([browser(), "--headless=new", "--disable-gpu", f"--user-data-dir={tmp}/profile",
                         "--no-pdf-header-footer", f"--print-to-pdf={out}", src.as_uri()],
                        check=True, capture_output=True, timeout=120)

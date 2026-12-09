@@ -50,6 +50,9 @@
   .flow div { flex: 1; border: 0.8pt solid #17375e; padding: 5pt 3pt; }
   .flow .core { background: #17375e; color: #fff; }
   .flow span { color: #17375e; }
+  .shot { margin: 8pt 0 14pt; page-break-inside: avoid; text-align: center; }
+  .shot img { max-width: 100%; max-height: 205mm; border: 0.6pt solid #bbb; }
+  .shot .caption { text-align: left; }
 </style>
 </head>
 <body>
@@ -86,7 +89,8 @@
     <li><span>9. Performances, coût et limites</span><span>14</span></li>
     <li><span>10. Difficultés et pistes d'amélioration</span><span>15</span></li>
     <li><span>11. Conclusion</span><span>16</span></li>
-    <li><span>Annexe : reproduire les résultats</span><span>16</span></li>
+    <li><span>Annexe A : reproduire les résultats</span><span>16</span></li>
+    <li><span>Annexe B : captures d'écran de la console</span><span>17</span></li>
   </ol>
 </div>
 
@@ -618,7 +622,7 @@ l'équipe, qui en assume les choix techniques. Le jeu de test a été figé dans
 de décision.</p>
 
 <!-- ============================================================ ANNEXE -->
-<h2>Annexe : reproduire les résultats</h2>
+<h2>Annexe A : reproduire les résultats</h2>
 <pre>python -m venv .venv
 .venv\Scripts\activate            (macOS / Linux : source .venv/bin/activate)
 pip install -r requirements.txt
@@ -627,6 +631,19 @@ python -m vericlaim run data/synthetic-dataset/claims.json   # quatre dossiers o
 python -m vericlaim metrics                                   # toutes les métriques, deux jeux
 python -m pytest -q                                           # 96 tests
 python -m vericlaim serve                                     # console : http://127.0.0.1:8000</pre>
+
+<!-- ============================================================ ANNEXE B -->
+<h2 class="page-break">Annexe B : captures d'écran de la console</h2>
+<p>Captures de la console web (<code>python -m vericlaim serve</code>) sur les données synthétiques. Les captures 2 et 3 montrent le parcours complet d'un dossier déposé en ligne.</p>
+<div class="shot"><img src="../screenshots/1-inbox.png" alt="Capture 1 - Boîte de réception"><div class="caption">Capture 1 - Boîte de réception : les dossiers déposés en ligne apparaissent en tête, avec décision, routage et score de fraude.</div></div>
+<div class="shot"><img src="../screenshots/7-new-claim-form.png" alt="Capture 2 - Page « Nouveau dossier »"><div class="caption">Capture 2 - Page « Nouveau dossier » : déclaration, choix de la police (garanties et franchise affichées) et dépôt des pièces.</div></div>
+<div class="shot"><img src="../screenshots/8-new-claim-decision.png" alt="Capture 3 - Décision d'un dossier déposé en ligne"><div class="caption">Capture 3 - Décision d'un dossier déposé en ligne : chaîne et temps par étape, pièces, EvidenceStore (preuves citées marquées) et « Pourquoi cette décision » (règles 1 à 6, clauses C-01 et C-05).</div></div>
+<div class="shot"><img src="../screenshots/2-case-covered.png" alt="Capture 4 - Dossier couvert"><div class="caption">Capture 4 - Dossier couvert : montant éligible = devis - franchise, avec les clauses citées.</div></div>
+<div class="shot"><img src="../screenshots/3-case-fraud-review.png" alt="Capture 5 - Dossier envoyé en revue fraude"><div class="caption">Capture 5 - Dossier envoyé en revue fraude : signaux pondérés, preuves qui les déclenchent, jamais de refus automatique (C-04).</div></div>
+<div class="shot"><img src="../screenshots/4-case-reused-photo.png" alt="Capture 6 - Photo déjà présentée dans un sinistre réglé"><div class="caption">Capture 6 - Photo déjà présentée dans un sinistre réglé : détection par l'historique et empreinte de l'image.</div></div>
+<div class="shot"><img src="../screenshots/5-review-queue.png" alt="Capture 7 - File de revue du gestionnaire"><div class="caption">Capture 7 - File de revue du gestionnaire : décisions à valider, à corriger ou à compléter, avec piste d'audit.</div></div>
+<div class="shot"><img src="../screenshots/6-evaluation.png" alt="Capture 8 - Tableau d'évaluation"><div class="caption">Capture 8 - Tableau d'évaluation : métriques des deux jeux, matrice de confusion, analyse du seuil et latence par étape.</div></div>
+<div class="shot"><img src="../screenshots/9-step-quality.png" alt="Capture 9 - Qualité des étapes"><div class="caption">Capture 9 - Qualité des étapes : extraction vérifiée à la main (58/59), exécution des agents et vérification indépendante des citations (22/22).</div></div>
 
 </body>
 </html>
