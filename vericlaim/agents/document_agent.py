@@ -15,8 +15,11 @@ from pathlib import Path
 from vericlaim.agents.form_agent import detect_zones
 from vericlaim.models import ErrorCode, Evidence, PipelineError
 
+AMOUNT_RE = re.compile(
+    r"(?:montant\s+total|total\s+amount|total)\s*(ttc|ht)?\s*[:=]\s*([\d\s.,]+?)\s*(?:eur|€)", re.IGNORECASE)
+AMOUNT_PREFERENCE = {"ttc": 0, None: 1, "ht": 2}  # on paie le TTC ; le HT seulement a defaut
+
 FIELDS = {
-    "amount_eur": r"(?:montant\s+total(?:\s+ttc)?|total\s+amount|total)\s*[:=]\s*([\d\s.,]+)\s*(?:eur|€)",
     "estimate_date": r"(?:date\s+du\s+devis|estimate\s+date|date)\s*[:=]\s*(\d{4}-\d{2}-\d{2})",
     "zone": r"(?:zone|area)\s*[:=]\s*(.+)",
     "reference": r"(?:reference|ref\.?)\s*[:=]\s*([A-Za-z0-9-]+)",
@@ -36,14 +39,36 @@ def _slug(path: str) -> str:
 
 
 def _to_number(raw: str) -> float | None:
-    cleaned = raw.replace(" ", "").replace(" ", "")
-    if "," in cleaned and "." not in cleaned:
-        cleaned = cleaned.replace(",", ".")
-    cleaned = cleaned.replace(",", "")
+    """Gere 1850 / 1 850 / 1850,50 / 1.850,00 (format europeen) / 1,850.00 (format anglais).
+    Quand les deux separateurs sont presents, le dernier est le separateur decimal."""
+    s = raw.strip().replace(" ", "").replace(" ", "")
+    if "," in s and "." in s:
+        decimal = "," if s.rfind(",") > s.rfind(".") else "."
+        thousands = "." if decimal == "," else ","
+        s = s.replace(thousands, "").replace(decimal, ".")
+    elif "," in s:
+        head, _, tail = s.rpartition(",")
+        s = s.replace(",", "") if len(tail) == 3 and head else s.replace(",", ".")  # 1,850 vs 1850,5
+    elif s.count(".") == 1 and len(s.split(".")[1]) == 3:
+        s = s.replace(".", "")  # 1.850 = mille huit cent cinquante
     try:
-        return float(cleaned)
+        return float(s)
     except ValueError:
         return None
+
+
+def extract_amount(text: str) -> tuple[float | None, str | None]:
+    """Montant total du devis : TTC prioritaire, puis total sans precision, puis HT."""
+    candidates = []
+    for m in AMOUNT_RE.finditer(text):
+        qualifier = m.group(1).lower() if m.group(1) else None
+        value = _to_number(m.group(2))
+        if value is not None:
+            candidates.append((AMOUNT_PREFERENCE[qualifier], value, qualifier))
+    if not candidates:
+        return None, None
+    _, value, qualifier = min(candidates, key=lambda c: c[0])
+    return value, qualifier
 
 
 def run(path: Path, rel_path: str) -> tuple[list[Evidence], list[PipelineError]]:
@@ -67,12 +92,14 @@ def run(path: Path, rel_path: str) -> tuple[list[Evidence], list[PipelineError]]
     ev: list[Evidence] = []
     errors: list[PipelineError] = []
 
-    amount = _to_number(found["amount_eur"]) if "amount_eur" in found else None
+    amount, qualifier = extract_amount(text)
     if amount is not None:
+        label = f" {qualifier.upper()}" if qualifier else ""
         ev.append(Evidence(
             evidence_id=f"ev-pdf-{slug}-amount", source_type="pdf", source_ref=f"{rel_path}#montant",
-            claim=f"Le devis indique un montant total de {amount:g} EUR.", confidence=0.99,
-            attributes={"field": "estimate_amount", "amount_eur": amount, "document": rel_path},
+            claim=f"Le devis indique un montant total{label} de {amount:g} EUR.",
+            confidence=0.99 if qualifier != "ht" else 0.8,
+            attributes={"field": "estimate_amount", "amount_eur": amount, "tax": qualifier, "document": rel_path},
         ))
     else:
         errors.append(PipelineError(code=ErrorCode.EXTRACTION_FAILED, stage=stage,

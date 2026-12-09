@@ -10,7 +10,7 @@ Prototype de tri de sinistres automobiles : à partir d'un dossier (formulaire +
 | Décision + routage exacts | **4 / 4** |
 | Clauses obligatoires citées | **100 %** |
 | Citations invalides | **0** |
-| Tests automatisés | **51 / 51** (dont 17 perturbations) |
+| Tests automatisés | **52 / 52** (dont 17 perturbations) |
 | Latence moyenne | **≈ 5 ms / dossier**, coût **0 €** (100 % local) |
 
 Détail : [results/metrics-synthetic-dataset.md](results/metrics-synthetic-dataset.md). Ces 4 cas ont servi au développement ; les métriques honnêtes sont calculées sur le jeu caché `data/eval-holdout/` (cas rédigés sans lire le code).

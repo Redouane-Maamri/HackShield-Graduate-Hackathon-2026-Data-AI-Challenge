@@ -64,8 +64,8 @@
       "fn": 0
     },
     "latency_ms": {
-      "mean": 5.095,
-      "p95": 5.45,
+      "mean": 4.944,
+      "p95": 5.142,
       "repeats_per_claim": 20
     },
     "errors_by_stage": {},

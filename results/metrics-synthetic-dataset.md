@@ -11,7 +11,7 @@
 | Taux de citations invalides | 0.0 |
 | Decisions sans citation | 0 |
 | Detection revue fraude (P / R / F1) | 1.0 / 1.0 / 1.0 |
-| Latence moyenne / p95 (ms) | 5.095 / 5.45 |
+| Latence moyenne / p95 (ms) | 4.944 / 5.142 |
 | Cout estime par dossier | 0.0 EUR |
 
 ## Matrice de confusion du routage (lignes = attendu, colonnes = predit)

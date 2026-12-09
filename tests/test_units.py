@@ -11,6 +11,17 @@ def test_amount_formats():
     assert document_agent._to_number("1 850,00 ") == 1850.0
     assert document_agent._to_number("1850") == 1850.0
     assert document_agent._to_number("2,450.50") == 2450.5
+    # bug trouve pendant la validation : "1.850,00" etait lu 1.85
+    assert document_agent._to_number("1.850,00") == 1850.0
+    assert document_agent._to_number("1.850") == 1850.0
+    assert document_agent._to_number("1850,5") == 1850.5
+
+
+def test_ttc_is_preferred_over_ht():
+    text = "Total HT: 1500 EUR\nTVA: 300 EUR\nTotal TTC: 1800 EUR\n"
+    assert document_agent.extract_amount(text) == (1800.0, "ttc")
+    assert document_agent.extract_amount("Total HT : 1 500,00 EUR") == (1500.0, "ht")
+    assert document_agent.extract_amount("Montant total TTC: 1850 EUR") == (1850.0, "ttc")
 
 
 def test_estimate_extraction():

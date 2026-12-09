@@ -25,12 +25,12 @@
   "explanation": "Collision couverte. Montant eligible = devis 1850 EUR - franchise 300 EUR = 1550 EUR (clauses C-01 et C-05).",
   "errors": [],
   "timings_ms": {
-    "intake": 0.08,
-    "agents": 1.67,
+    "intake": 0.07,
+    "agents": 1.23,
     "policy": 0.01,
-    "consistency_fraud": 0.16,
-    "contract": 2.12,
-    "arbiter": 4.71,
-    "total": 8.75
+    "consistency_fraud": 0.11,
+    "contract": 1.56,
+    "arbiter": 4.88,
+    "total": 7.86
   }
 }
