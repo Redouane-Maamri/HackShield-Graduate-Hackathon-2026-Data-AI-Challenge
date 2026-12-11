@@ -46,13 +46,20 @@ def interpret(damage_probs: np.ndarray, severity_probs: np.ndarray, labels: dict
     best = max(probs, key=probs.get)
     visible = probs[best] >= DAMAGE_THRESHOLD
     sev = labels["severity"][int(np.argmax(severity_probs))] if visible else None
+    display = labels.get("display", {})
+    top = sorted(probs, key=probs.get, reverse=True)[:3]
     return {
         "damage_visible": visible,
         "damage_type": best if visible else None,
+        "damage_label": display.get(best, best) if visible else None,
         "damage_probabilities": probs,
+        "top_damage": [{"type": t, "label": display.get(t, t), "p": probs[t]} for t in top],
         "severity": sev,
         "zones": [],  # VehiDE n'annote pas la zone du vehicule : non estimee (limite documentee)
-        "confidence": probs[best] if visible else 1 - probs[best],
+        # VehiDE ne contient aucune photo intacte : "aucun type au-dessus de 0,5" signifie "modele incertain",
+        # pas "vehicule intact". La confiance est donc toujours la probabilite du type le plus probable :
+        # sous le seuil de l'agent image (0,55), le dossier part en revue humaine.
+        "confidence": probs[best],
     }
 
 

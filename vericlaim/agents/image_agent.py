@@ -181,10 +181,12 @@ def run(path: Path, rel_path: str) -> tuple[list[Evidence], list[PipelineError]]
 
     zones = result.get("zones") or []
     where = f" (zone : {', '.join(zones)})" if zones else ""
-    kind = f" de type {result['damage_type']}" if result.get("damage_type") else ""
+    kind = f" de type {result.get('damage_label') or result['damage_type']}" if result.get("damage_type") else ""
     claim = (f"L'image montre un dommage visible{kind}{where}." if result["damage_visible"]
-             else f"L'image ne montre pas de dommage notable{where}.")
+             else (f"Le modele de vision ne reconnait aucun type de dommage avec certitude{where}."
+                   if engine == "vehide-onnx-classifier" else f"L'image ne montre pas de dommage notable{where}."))
     attributes = {"field": "image_damage", "engine": engine, "document": rel_path, **extra,
+                  "model_threshold": MIN_MODEL_CONFIDENCE if engine != "svg-vector-analysis" else None,
                   **{k: v for k, v in result.items() if k != "confidence"}}
     return [Evidence(evidence_id=f"ev-image-{slug}", source_type="image", source_ref=rel_path,
                      claim=claim, confidence=round(result["confidence"], 3), attributes=attributes)], errors

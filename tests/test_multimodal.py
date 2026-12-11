@@ -137,7 +137,7 @@ def test_vision_output_interpretation():
     out = vision_model.interpret(np.array([0.91, 0.2, 0.05]), np.array([0.1, 0.7, 0.2]), LABELS)
     assert out["damage_visible"] and out["damage_type"] == "dent" and out["severity"] == "moderate"
     out = vision_model.interpret(np.array([0.1, 0.2, 0.05]), np.array([0.6, 0.3, 0.1]), LABELS)
-    assert not out["damage_visible"] and out["severity"] is None and out["confidence"] == pytest.approx(0.8)
+    assert not out["damage_visible"] and out["severity"] is None and out["confidence"] == pytest.approx(0.2)  # incertain, pas "intact"
 
 
 def test_uncertain_vision_prediction_is_not_a_guess(run, workdir, monkeypatch):

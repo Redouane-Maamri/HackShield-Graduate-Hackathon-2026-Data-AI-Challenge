@@ -321,3 +321,11 @@ footer { max-width: 1760px; margin: 0 auto; padding: 0 2rem 2rem; font-size: .78
 .filelist .mono { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ftag { font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; color: var(--blue); background: var(--blue-50); padding: .1rem .4rem; border-radius: 3px; }
 .linkbtn { border: 0; background: none; color: var(--no); cursor: pointer; font-size: .82rem; padding: 0; }
+
+/* analyse d'une photo reelle par le classifieur VehiDE */
+.photo-ai { border: 1px solid var(--grey-300); border-left: 3px solid var(--blue); border-radius: var(--radius); padding: .55rem .75rem; margin: -.2rem 0 .8rem; font-size: .84rem; background: var(--white); }
+.photo-ai.below { border-left-color: var(--hold); }
+.photo-ai dl.form { margin: .35rem 0; }
+.top-dmg { list-style: none; margin: .2rem 0 .3rem; padding: 0; display: grid; gap: .1rem; font-size: .8rem; color: var(--grey-700); }
+.top-dmg li { display: flex; justify-content: space-between; border-bottom: 1px dotted var(--grey-300); }
+.warn-text { color: var(--hold); }

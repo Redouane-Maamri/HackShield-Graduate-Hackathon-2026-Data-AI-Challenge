@@ -352,13 +352,45 @@ function docsHtml(c) {
       ${c.attachments.length === 0 ? `<div class="missing">Aucune pièce jointe.</div>` : ""}
       ${c.attachments.map((a) => {
         if (!a.exists) return `<div class="missing">Introuvable : <span class="mono">${esc(a.name)}</span></div>`;
-        if (a.kind === "image") return `<figure class="photo" style="margin:0 0 .6rem"><img src="${esc(a.url)}" alt="Photo ${esc(a.name)}" loading="lazy"><figcaption><span class="mono">${esc(a.name)}</span><span class="muted">photo</span></figcaption></figure>`;
+        if (a.kind === "image") return `<figure class="photo" style="margin:0 0 .6rem"><img src="${esc(a.url)}" alt="Photo ${esc(a.name)}" loading="lazy"><figcaption><span class="mono">${esc(a.name)}</span><span class="muted">photo</span></figcaption></figure>${photoAnalysisHtml(c, a)}`;
         if (a.kind === "document") return `<div class="small muted" style="margin-bottom:.25rem"><span class="mono">${esc(a.name)}</span> · devis</div><pre class="doc">${esc(a.preview || "")}</pre>`;
         if (a.kind === "pdf") return `<div class="small" style="margin-bottom:.6rem"><span class="mono">${esc(a.name)}</span> · devis PDF · <a href="${esc(a.url)}" target="_blank" rel="noopener">ouvrir</a></div>`;
         return `<div class="missing">Format non supporté : <span class="mono">${esc(a.name)}</span></div>`;
       }).join("")}
     </div>
   </section>`;
+}
+
+/* Analyse d'une photo reelle : type de dommage, zone, confiance, seuil (lu dans l'EvidenceStore). */
+function photoAnalysisHtml(c, a) {
+  if (/\.svg$/i.test(a.path)) return "";
+  const evs = c.store ? c.store.evidences : [];
+  const ev = evs.find((e) => e.source_ref === a.path && ["image_damage", "image_checks"].includes(e.attributes.field));
+  const errs = c.decision.errors.filter((e) => e.source_ref === a.path);
+  const ZONE_FR = { "front left": "avant gauche", "front right": "avant droit", front: "avant", rear: "arrière", "rear left": "arrière gauche", "rear right": "arrière droit", "left side": "côté gauche", "right side": "côté droit" };
+  const ZONE_WORD = { front: "avant", rear: "arrière", left: "gauche", right: "droit", side: "côté" };
+  const descEv = evs.find((e) => e.attributes.field === "description");
+  const fromText = (descEv?.attributes.zones || []).map((z) => ZONE_WORD[z] || z).join(" ");
+  const declared = ZONE_FR[c.claim.declared_zone] || c.claim.declared_zone || fromText;
+  const zoneTxt = declared ? `${esc(declared)} <span class="muted">(déclarée — le modèle VehiDE n'estime pas la zone)</span>` : '<span class="muted">non estimée (VehiDE n\'annote pas la zone)</span>';
+  if (!ev) return errs.length ? `<div class="missing">${esc(errs.map((e) => e.message).join(" · "))}</div>` : "";
+  const at = ev.attributes;
+  if (at.field === "image_checks") {
+    return `<div class="photo-ai"><b>Analyse de la photo</b><dl class="form">
+      <dt>Modèle</dt><dd>aucun modèle installé : dommage non évalué</dd><dt>Zone</dt><dd>${zoneTxt}</dd>
+      <dt>Qualité</dt><dd class="num">${esc(at.width)}×${esc(at.height)} px · netteté ${esc(at.sharpness)}</dd></dl>
+      <p class="small muted">→ Revue humaine (pas de devinette sans modèle).</p></div>`;
+  }
+  const thr = at.model_threshold ?? 0.55;
+  const below = ev.confidence < thr;
+  const top = (at.top_damage || []).map((t) => `<li><span>${esc(t.label)}</span><span class="num">${f2(t.p)}</span></li>`).join("");
+  return `<div class="photo-ai ${below ? "below" : ""}"><b>Analyse de la photo · classifieur VehiDE</b><dl class="form">
+    <dt>Type</dt><dd>${at.damage_label ? `<b>${esc(at.damage_label)}</b>` : '<span class="muted">aucun type reconnu avec certitude</span>'}${at.severity ? ` · gravité ${esc(at.severity)}` : ""}</dd>
+    <dt>Zone</dt><dd>${zoneTxt}</dd>
+    <dt>Confiance</dt><dd class="num"><b>${f2(ev.confidence)}</b> <span class="muted">(seuil ${f2(thr)})</span></dd>
+    ${at.width ? `<dt>Qualité</dt><dd class="num">${esc(at.width)}×${esc(at.height)} px · netteté ${esc(at.sharpness)}</dd>` : ""}</dl>
+    ${top ? `<ul class="top-dmg">${top}</ul>` : ""}
+    <p class="small ${below ? "warn-text" : "muted"}">${below ? `Confiance sous le seuil ${f2(thr)} → <b>revue humaine</b> (low_quality).` : `Confiance au-dessus du seuil : la prédiction est utilisée comme preuve <span class="mono">${esc(ev.evidence_id)}</span>.`}</p></div>`;
 }
 
 function evidenceHtml(c) {

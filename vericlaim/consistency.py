@@ -96,7 +96,10 @@ def audit(store: EvidenceStore) -> tuple[Consistency, list[Issue], list[str]]:
                 f"Zone declaree {sorted(declared_zones)} differente de la zone du devis {sorted(est_zones)}.",
                 [desc.evidence_id, est.evidence_id]))
 
-    images = store.find(field="image_damage")
+    # Le classifieur VehiDE n'a jamais vu de vehicule intact : son "pas de dommage" veut dire "incertain"
+    # (deja signale en low_quality), ce n'est pas un indice contre l'assure.
+    images = [i for i in store.find(field="image_damage")
+              if i.attributes.get("engine") != "vehide-onnx-classifier" or i.attributes.get("damage_visible")]
     if desc and images and not any(i.attributes.get("damage_visible") for i in images):
         issues.append(Issue(
             "damage_not_visible", "weak", "Aucune image ne montre le dommage declare.",

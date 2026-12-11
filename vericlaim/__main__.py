@@ -42,6 +42,31 @@ def run_file(claims_path: Path, policies_path: Path | None, contract_path: Path,
     return results
 
 
+MODEL_RELEASE_URL = ("https://github.com/Redouane-Maamri/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge"
+                     "/releases/download/vehide-model-v1")
+MODEL_FILES = ["damage_classifier.onnx", "damage_classifier.labels.json"]
+
+
+def download_model(base_url: str, dest: Path) -> None:
+    """Telecharge le modele ONNX et ses etiquettes depuis la Release GitHub (fichiers ignores par git)."""
+    import urllib.request
+
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in MODEL_FILES:
+        url = f"{base_url.rstrip('/')}/{name}"
+        tmp = dest / (name + ".part")
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r, tmp.open("wb") as f:
+                while chunk := r.read(1 << 20):
+                    f.write(chunk)
+        except Exception as exc:
+            tmp.unlink(missing_ok=True)
+            raise SystemExit(f"Echec du telechargement de {url} : {exc}")
+        tmp.replace(dest / name)
+        print(f"{dest / name} ({(dest / name).stat().st_size / 1e6:.1f} Mo)")
+    print("Modele installe. Il faut aussi : pip install -r requirements-vision.txt")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="vericlaim", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -61,8 +86,13 @@ def main() -> None:
     p_srv = sub.add_parser("serve", help="lancer l'API et l'interface web")
     p_srv.add_argument("--port", type=int, default=8000)
     p_srv.add_argument("--host", default="127.0.0.1")
+    p_dl = sub.add_parser("download-model", help="telecharger le classifieur VehiDE (GitHub Release) dans models/")
+    p_dl.add_argument("--url", default=MODEL_RELEASE_URL)
     args = parser.parse_args()
 
+    if args.cmd == "download-model":
+        download_model(args.url, ROOT / "models")
+        return
     if args.cmd == "serve":
         import uvicorn
 

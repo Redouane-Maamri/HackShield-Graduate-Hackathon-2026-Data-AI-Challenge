@@ -59,3 +59,15 @@ def test_clause_retrieval_finds_the_right_clause():
     assert r.search("deductible subtracted from repair amount")[0][0].clause_id == "C-05"
     assert r.search("missing evidence of the damage")[0][0].clause_id == "C-03"
     assert r.search("contradictions fraud review")[0][0].clause_id == "C-04"
+
+
+def test_download_model_writes_both_files(tmp_path):
+    """La commande `download-model` (Release GitHub) fonctionne aussi avec une URL locale."""
+    from vericlaim.__main__ import MODEL_FILES, download_model
+
+    src = tmp_path / "release"
+    src.mkdir()
+    for name in MODEL_FILES:
+        (src / name).write_bytes(b"x" * 10)
+    download_model(src.as_uri(), tmp_path / "models")
+    assert all((tmp_path / "models" / n).read_bytes() == b"x" * 10 for n in MODEL_FILES)

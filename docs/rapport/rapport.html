@@ -83,14 +83,14 @@
     <li><span>3. Données et sources</span><span>5</span></li>
     <li><span>4. Méthodes et technologies</span><span>6</span></li>
     <li><span>5. Modifications du projet de départ</span><span>8</span></li>
-    <li><span>6. Protocole d'évaluation</span><span>9</span></li>
-    <li><span>7. Résultats</span><span>10</span></li>
+    <li><span>6. Protocole d'évaluation</span><span>8</span></li>
+    <li><span>7. Résultats</span><span>9</span></li>
     <li><span>8. Analyse des erreurs</span><span>13</span></li>
-    <li><span>9. Performances, coût et limites</span><span>15</span></li>
-    <li><span>10. Difficultés et pistes d'amélioration</span><span>16</span></li>
+    <li><span>9. Performances, coût et limites</span><span>14</span></li>
+    <li><span>10. Difficultés et pistes d'amélioration</span><span>15</span></li>
     <li><span>11. Conclusion</span><span>16</span></li>
-    <li><span>Annexe A : reproduire les résultats</span><span>17</span></li>
-    <li><span>Annexe B : captures d'écran de la console</span><span>18</span></li>
+    <li><span>Annexe A : reproduire les résultats</span><span>16</span></li>
+    <li><span>Annexe B : captures d'écran de la console</span><span>17</span></li>
   </ol>
 </div>
 
@@ -234,9 +234,11 @@ fictifs, et le script <code>generate_holdout.py</code> régénère l'ensemble.</
 <p>Le jeu d'images recommandé est VehiDE, publié sur Kaggle par son auteur
 (hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection) sous licence Apache 2.0 d'après la page
 du jeu. Il compte 13 945 photographies et plus de 32 000 dommages annotés. Les images ne sont pas versionnées
-dans le dépôt. Le notebook <code>notebooks/vehide_damage_classifier.ipynb</code>, conçu pour Kaggle (GPU gratuit,
-le jeu y est déjà disponible), entraîne le classifieur et l'exporte au format ONNX ; la section 9 précise ce qui a
-été mesuré.</p>
+dans le dépôt. Le notebook <code>notebooks/vehide_damage_classifier.ipynb</code> a été exécuté sur Kaggle (GPU T4
+gratuit) : il entraîne le classifieur sur 4 000 images, l'évalue sur 1 000 images du split de validation officiel
+et l'exporte au format ONNX. Le modèle (45 Mo) est publié dans une Release GitHub du dépôt, jamais versionné.
+Pour la démonstration, nous avons aussi utilisé une photo réelle du domaine public (« Car crash 1.jpg », Wikimedia
+Commons), non versionnée.</p>
 
 <p>Aucune donnée personnelle réelle, aucune clé d'accès et aucune image tierce n'a été ajoutée au dépôt.</p>
 
@@ -331,7 +333,7 @@ grille d'évaluation. Nos ajouts se répartissent ainsi :</p>
   <tr><td><code>vericlaim/</code></td><td>Le prototype : validation, agents, cohérence, fraude, contrat, arbitre, orchestration, évaluation, courrier, ligne de commande</td></tr>
   <tr><td><code>api.py</code>, <code>web/</code></td><td>API FastAPI et console du gestionnaire : dépôt d'un nouveau dossier (formulaire et pièces jointes), boîte de réception, vue dossier, simulation de cas dégradé, file de revue avec piste d'audit, tableau de bord d'évaluation</td></tr>
   <tr><td><code>app.py</code></td><td>Première interface (Streamlit), conservée</td></tr>
-  <tr><td><code>tests/</code></td><td>99 tests automatisés</td></tr>
+  <tr><td><code>tests/</code></td><td>100 tests automatisés</td></tr>
   <tr><td><code>results/</code></td><td>Exemple de décision, métriques des deux jeux, métriques du moteur initial (v0) sur le jeu de test</td></tr>
   <tr><td><code>data/eval-holdout/</code></td><td>Jeu de test de 22 dossiers, son générateur et un historique de sinistres réglés</td></tr>
   <tr><td><code>notebooks/</code></td><td>Entraînement du classifieur VehiDE et export ONNX (Kaggle)</td></tr>
@@ -353,7 +355,8 @@ chaîne fonctionne ; ils ne mesurent pas sa capacité à généraliser.</p>
 
 <p><b>Le jeu de test séparé.</b> Les 22 dossiers ont été rédigés avec l'aide de l'assistant de programmation, à
 partir du seul texte du contrat pour fixer la réponse attendue, puis figés dans git avant toute lecture ou
-modification du code de décision (commit <code>1f549fe</code>) ; l'équipe a relu chaque étiquette. Le moteur de
+modification du code de décision (commit « data: add 22-case hidden evaluation split » du 9 décembre 2026) ;
+l'équipe a relu chaque étiquette. Le moteur de
 l'époque a été évalué tel quel sur ce jeu : c'est la ligne « v0 » des résultats. Deux de ses trois erreurs
 correspondaient à des fonctions déjà prévues au cahier des charges (zone de la photo, photo réutilisée), que
 nous avons ensuite implémentées. Le jeu n'est donc plus parfaitement aveugle pour ces deux dossiers, et nous le
@@ -467,9 +470,28 @@ matérielles (règle 4), pas par le score. Le score seul, utilisé comme détect
 contradictions matérielles et le score. Le seuil de 0,5 pourrait descendre à 0,3 sans faux positif sur ce jeu ;
 nous ne l'avons pas modifié, faute de données pour confirmer ce choix.</p>
 
+<h3>Classifieur d'images VehiDE</h3>
+<table>
+  <tr><th>Métrique (split de validation VehiDE, 1 000 images)</th><th class="n">Valeur</th></tr>
+  <tr><td>Exactitude du type principal (le type le plus probable fait partie des types annotés)</td><td class="n">0,753</td></tr>
+  <tr><td>Exactitude de la gravité (mineur / modéré / sévère)</td><td class="n">0,659</td></tr>
+  <tr><td>mAP macro (7 types)</td><td class="n">0,737</td></tr>
+  <tr><td>F1 micro / macro au seuil 0,5</td><td class="n">0,647 / 0,644</td></tr>
+  <tr><td>F1 par type : vitre brisée / rayure / pièce manquante / feu cassé / enfoncement / déchirure / perforation</td><td class="n">0,78 / 0,69 / 0,65 / 0,63 / 0,62 / 0,62 / 0,50</td></tr>
+</table>
+<p class="caption">Tableau 8. ResNet-18 pré-entraîné ImageNet, 4 000 images d'entraînement, 4 époques, 3,3 minutes sur GPU T4 (Kaggle). Fichier : <code>results/vehide_metrics.json</code>.</p>
+
+<p>Branché dans la console, le modèle analyse chaque vraie photo déposée depuis la page « Nouveau dossier ». Sur une
+photo réelle de voiture accidentée (figure 2), il propose « pièce manquante » (0,89) puis « vitre brisée » (0,84),
+avec une gravité modérée ; la confiance dépasse le seuil de 0,55, la prédiction devient la preuve
+<code>ev-image-photo-accident</code> et, le devis étant cohérent, le dossier est pris en charge pour 4 350 €.</p>
+
+<figure style="margin:8pt 0 0"><img src="../screenshots/10-real-photo-vehide.png" alt="Photo déposée analysée par le classifieur VehiDE" style="width:100%;border:0.5pt solid #ccc"></figure>
+<p class="caption">Figure 2. Vue dossier après dépôt d'une photo réelle (« Car crash 1.jpg », Thue, domaine public, Wikimedia Commons ; non versionnée). Panneau « Analyse de la photo » : type, gravité, zone déclarée, confiance et seuil.</p>
+
 <h3>Robustesse</h3>
-<p>Les 99 tests automatisés passent : 11 sur les cas de référence, 13 sur la traçabilité, 23 sur les cas
-dégradés, 14 sur les nouvelles modalités, 17 sur l'API, la revue et le dépôt en ligne, 10 sur les mesures de qualité, 7 tests unitaires et 4 sur le courrier. Dans chaque cas dégradé, le dossier est orienté vers une
+<p>Les 100 tests automatisés passent, avec et sans modèle d'images installé : 11 sur les cas de référence, 13 sur la traçabilité, 23 sur les cas
+dégradés, 14 sur les nouvelles modalités, 17 sur l'API, la revue et le dépôt en ligne, 10 sur les mesures de qualité, 8 tests unitaires et 4 sur le courrier. Dans chaque cas dégradé, le dossier est orienté vers une
 revue humaine avec une erreur nommée, à l'exception de deux situations où une issue automatique est correcte :
 le sinistre hors période, refusé avec la clause C-01, et le léger écart de montant, accepté sur la base du
 devis.</p>
@@ -571,16 +593,26 @@ un OCR, qui tourneraient pendant la lecture du devis. Le premier dossier traité
 chargement des bibliothèques (environ 0,4 s) ; l'API fait ce passage au démarrage.</p>
 
 <p>Le coût d'exploitation est nul en dehors du temps de calcul, puisqu'aucun service payant n'est appelé : 0 €
-par dossier. Un ResNet-18 en ONNX sur processeur ajouterait de l'ordre de 20 à 60 ms par photo sur cette même
-machine (estimation, non mesurée sur le modèle entraîné).</p>
+par dossier. Le classifieur d'images ajoute, mesuré sur cette même machine, environ 75 ms par photo (médiane
+sur processeur), plus un chargement unique d'environ 0,9 s à la première photo après le démarrage.</p>
 
-<p><b>Classifieur VehiDE.</b> Le notebook entraîne le modèle sur un sous-ensemble de 6 000 images et l'évalue sur
-le split de validation officiel de VehiDE (mAP, F1 micro et macro, exactitude du type principal, exactitude de
-la gravité). Le chemin d'inférence est testé de bout en bout dans VeriClaim avec un modèle ONNX factice, ce qui
-valide les noms d'entrée et de sortie, le prétraitement et le seuil de confiance.
-Le notebook n'a pas été exécuté avant la remise : nous ne publions donc aucun chiffre pour le modèle
-entraîné. Le prototype fonctionne sans lui : une photo réelle passe les contrôles de qualité (taille, netteté,
-date EXIF, empreinte), mais son dommage n'est pas deviné et le dossier part en revue humaine.</p>
+<p><b>Classifieur VehiDE.</b> Entraîné sur Kaggle en 3,3 minutes (4 000 images, 4 époques), il atteint 0,753
+d'exactitude sur le type principal et 0,659 sur la gravité, sur 1 000 images du split de validation officiel
+(section 7). Il est publié dans une Release GitHub du dépôt et s'installe en une commande
+(<code>python -m vericlaim download-model</code>) ; il n'est jamais versionné. Sans lui, le prototype fonctionne
+toujours : une photo réelle passe les contrôles de qualité (taille, netteté, date EXIF, empreinte), son dommage
+n'est pas deviné et le dossier part en revue humaine. Trois limites tiennent au jeu de données : VehiDE ne
+contient <b>aucune photo de véhicule intact</b>, donc le modèle ne sait pas dire qu'il n'y a pas de dommage ; VehiDE
+n'annote pas la <b>zone</b> du véhicule, que le modèle n'estime donc pas (la console affiche la zone déclarée,
+signalée comme telle) ; la <b>gravité</b> est dérivée de la part de l'image couverte par les polygones annotés
+(&lt; 2 % mineur, 2-10 % modéré, &gt; 10 % sévère), pas d'une expertise. Nous avons aussi constaté que sa confiance
+est trop optimiste hors de son domaine : une partie de notre photo de test ne montrant que la rue obtient
+« vitre brisée » à 0,89, une bande d'herbe « rayure » à 0,57-0,61. Le seuil de 0,55 écarte les prédictions
+incertaines, pas les images hors sujet : la photo reste une preuve parmi d'autres, recoupée avec le devis et la
+déclaration, jamais une décision à elle seule. Nous avons enfin corrigé, avant l'entraînement, un défaut de notre
+notebook : le modèle était exporté en mode entraînement (normalisation par lot active), ce qui aurait faussé
+toutes les prédictions dans l'application ; le notebook vérifie désormais que PyTorch et ONNX donnent les mêmes
+sorties.</p>
 
 <p>Sur les cas de référence, le taux de revue humaine est de 50 %, conforme à l'attendu ; sur le jeu de test, il
 est de 40,9 % pour 45,5 % attendu, l'écart venant du dossier CLM-HO-022. En pratique, notre
@@ -592,7 +624,7 @@ le bon compromis pour un premier déploiement.</p>
 d'estimer finement l'exactitude réelle ; chaque pourcentage s'accompagne d'une forte incertitude. Les poids de
 fraude n'ont pas été appris. L'analyse des images du kit repose sur leur caractère vectoriel et ne se transpose
 pas aux photographies ; pour celles-ci, le classifieur VehiDE estime le type et la gravité du dommage mais pas sa
-zone, que VehiDE n'annote pas. Le jeu de test a été rédigé par l'équipe et l'assistant : il reflète notre lecture
+zone, que VehiDE n'annote pas, et il ne reconnaît pas un véhicule intact. Le jeu de test a été rédigé par l'équipe et l'assistant : il reflète notre lecture
 du contrat. Enfin, les lexiques utilisés pour reconnaître les zones et les types de sinistre ne couvrent que le
 français et l'anglais.</p>
 

@@ -1,0 +1,82 @@
+{
+  "dataset": "VehiDE validation split (subset)",
+  "n_val_images": 1000,
+  "n_train_images": 4000,
+  "classes": [
+    "be_den",
+    "mat_bo_phan",
+    "mop_lom",
+    "rach",
+    "thung",
+    "tray_son",
+    "vo_kinh"
+  ],
+  "epochs": 4,
+  "image_size": 224,
+  "backbone": "resnet18 (ImageNet)",
+  "top1_type_accuracy": 0.753,
+  "severity_accuracy": 0.659,
+  "mAP_macro": 0.736531844534255,
+  "f1_micro@0.5": 0.6469712015888779,
+  "f1_macro@0.5": 0.6437668012337926,
+  "per_class": {
+    "be_den": {
+      "AP": 0.77114894083099,
+      "F1": 0.6318289786223278,
+      "support": 171
+    },
+    "mat_bo_phan": {
+      "AP": 0.7741062527356356,
+      "F1": 0.65,
+      "support": 170
+    },
+    "mop_lom": {
+      "AP": 0.6313254627955532,
+      "F1": 0.6219354838709678,
+      "support": 330
+    },
+    "rach": {
+      "AP": 0.6776477140095002,
+      "F1": 0.624048706240487,
+      "support": 287
+    },
+    "thung": {
+      "AP": 0.5892772921213213,
+      "F1": 0.5038560411311054,
+      "support": 130
+    },
+    "tray_son": {
+      "AP": 0.7971776635742885,
+      "F1": 0.6927835051546392,
+      "support": 503
+    },
+    "vo_kinh": {
+      "AP": 0.9150395856724957,
+      "F1": 0.7819148936170213,
+      "support": 165
+    }
+  },
+  "severity_confusion": [
+    [
+      112,
+      66,
+      15
+    ],
+    [
+      54,
+      195,
+      70
+    ],
+    [
+      27,
+      109,
+      352
+    ]
+  ],
+  "train_minutes": 3.3,
+  "limitations": [
+    "no undamaged images in VehiDE: damage presence is not measured",
+    "vehicle zone not annotated: not estimated",
+    "severity = annotated area ratio buckets (<2%, 2-10%, >10%)"
+  ]
+}

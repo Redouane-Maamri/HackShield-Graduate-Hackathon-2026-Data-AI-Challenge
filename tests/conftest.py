@@ -65,3 +65,10 @@ def make_claim(**overrides):
         else:
             claim[key] = value
     return claim
+
+
+@pytest.fixture(autouse=True)
+def _no_local_vision_model(monkeypatch, tmp_path):
+    """Les tests ne dependent pas d'un modele present dans models/ (ignore par git) :
+    par defaut, aucun modele de vision. Un test qui en veut un le fournit lui-meme."""
+    monkeypatch.setenv("VERICLAIM_VISION_MODEL", str(tmp_path / "no-model.onnx"))
