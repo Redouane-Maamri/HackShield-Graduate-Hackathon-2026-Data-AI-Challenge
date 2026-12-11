@@ -1,0 +1,32 @@
+{
+  "damage_types": [
+    "be_den",
+    "mat_bo_phan",
+    "mop_lom",
+    "rach",
+    "thung",
+    "tray_son",
+    "vo_kinh"
+  ],
+  "display": {
+    "be_den": "feu casse",
+    "mat_bo_phan": "piece manquante",
+    "mop_lom": "enfoncement",
+    "rach": "dechirure",
+    "thung": "perforation",
+    "tray_son": "rayure",
+    "vo_kinh": "vitre brisee"
+  },
+  "severity": [
+    "minor",
+    "moderate",
+    "severe"
+  ],
+  "input_size": 224,
+  "validation": {
+    "top1_type_accuracy": 0.753,
+    "severity_accuracy": 0.659,
+    "mAP_macro": 0.736531844534255,
+    "n_val_images": 1000
+  }
+}
