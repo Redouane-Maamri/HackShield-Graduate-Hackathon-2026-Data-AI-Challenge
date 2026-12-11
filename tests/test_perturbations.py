@@ -151,3 +151,29 @@ def test_arbiter_failure_never_crashes_the_service(run, workdir, monkeypatch):
     monkeypatch.setattr(arbiter, "decide", broken)
     _, d = run(make_claim(), base_dir=workdir)
     assert d.route == "human_review" and ErrorCode.NEEDS_HUMAN_REVIEW in codes(d)
+
+
+def test_declared_type_contradicted_by_description_goes_to_human(run, workdir):
+    """Type 'panne mecanique' coche, mais le recit decrit un choc : pas de refus automatique (C-02)."""
+    from vericlaim import quality
+    raw = make_claim(incident={"type": "mechanical_failure",
+                               "description": "Choc avant a faible vitesse, pare-chocs avant fissure."})
+    store, d = run(raw, base_dir=workdir)
+    assert (d.decision, d.route) == ("undetermined", "human_review")
+    assert "C-02" not in d.citations and {"ev-form-incident-type", "ev-form-description"} <= set(d.citations)
+    assert ErrorCode.CITATION_INVALID not in codes(d)
+    assert quality.check_support(d, store)["supported"]
+
+
+def test_neighbour_types_are_not_a_conflict(run, workdir):
+    """Collision declaree, recit qui parle de la vitre : types voisins, le dossier reste traite."""
+    raw = make_claim(incident={"type": "collision",
+                               "description": "Choc lateral, portiere avant gauche enfoncee et vitre fissuree."})
+    _, d = run(raw, base_dir=workdir)
+    assert (d.decision, d.route) == ("covered", "automatic")
+
+
+def test_genuine_mechanical_failure_is_still_excluded(run, workdir):
+    raw = make_claim(incident={"type": "mechanical_failure", "description": "Panne moteur sur autoroute."})
+    _, d = run(raw, base_dir=workdir)
+    assert d.decision == "not_covered" and "C-02" in d.citations

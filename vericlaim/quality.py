@@ -168,6 +168,11 @@ def _rule(decision: Decision) -> int | str | None:
     return fired[-1]
 
 
+def type_conflict_cited(cited_ev) -> bool:
+    """Regle 5 declenchee par un type declare que la description contredit."""
+    return any(e.attributes.get("field") == "incident_type" and e.attributes.get("described_type") for e in cited_ev)
+
+
 def check_support(decision: Decision, store: EvidenceStore) -> dict:
     """Refait le raisonnement a partir des seules preuves citees.
 
@@ -190,6 +195,8 @@ def check_support(decision: Decision, store: EvidenceStore) -> dict:
     for e in cited_ev:
         if "clause_id" in e.attributes:  # preuve "clause du contrat" (la police est aussi source_type=contract)
             ok = e.attributes["clause_id"] in clauses
+        elif rule == 5 and type_conflict_cited(cited_ev):
+            ok = e.attributes.get("field") in ("incident_type", "description")
         elif rule in (4, 5):
             ok = e.evidence_id in signal_ids
         else:
@@ -218,6 +225,10 @@ def check_support(decision: Decision, store: EvidenceStore) -> dict:
             problems.append("date ou periode non citee")
         elif p.attributes["effective_from"] <= d.attributes["incident_date"] <= p.attributes["effective_to"]:
             problems.append("la date citee est dans la periode citee")
+    elif rule == 5 and type_conflict_cited(cited_ev):
+        t = by_field.get("incident_type")
+        if t.attributes.get("described_type") == t.attributes.get("incident_type"):
+            problems.append("le type cite ne contredit pas la description")
     elif rule in (4, 5):
         if not any("clause_id" not in e.attributes for e in cited_ev):
             problems.append("aucune preuve de signal citee")

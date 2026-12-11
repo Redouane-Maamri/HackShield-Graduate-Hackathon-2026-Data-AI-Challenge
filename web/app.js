@@ -704,6 +704,15 @@ async function renderMetrics() {
           <p class="small muted">Agents en parallèle p50 ${ms(H.latency_ms.p50)} contre ${ms(H.latency_ms.sequential_p50)} en séquence : les agents actuels sont légers, le gain viendra avec un modèle de vision ou un OCR. La première étape « agents » inclut le chargement de pypdf au premier dossier.</p>
         </div></section>
       ${qualityHtml(H)}
+      <section class="panel wide" id="limits"><div class="panel-head"><h2>Limites connues</h2><span class="small muted">détail : rapport, sections 8 et 9</span></div>
+        <div class="panel-body"><ul class="errlist">
+          <li><b>Vraies photos.</b> Sans le classifieur VehiDE installé, une photo JPG ou PNG n'est jamais devinée : le dossier part en revue humaine.</li>
+          <li><b>Écart de montant toléré jusqu'à 25 %.</b> CLM-HO-022 (devis 15 % au-dessus du montant déclaré) est pris en charge alors qu'un humain était attendu. Seuil métier non fixé par le contrat, laissé tel quel plutôt que réglé sur le jeu de test.</li>
+          <li><b>Poids de fraude fixés à la main</b> et mesurés sur 26 dossiers synthétiques : ces chiffres valident la chaîne, pas une exactitude en production.</li>
+          <li><b>Lecture par mots-clés.</b> Un type ou une zone exprimés autrement (« rayure sur la portière ») peuvent ne pas être reconnus ; le dossier part alors en revue humaine.</li>
+          <li><b>Photo réutilisée :</b> détectée seulement si elle figure dans l'historique fourni ; une image trouvée sur Internet n'est pas reconnue.</li>
+          <li><b>Non traités :</b> documents scannés (pas d'OCR), enregistrements audio, dossiers réels.</li>
+        </ul></div></section>
       <section class="panel wide"><div class="panel-head"><h2>Détail par dossier · jeu de test</h2><span class="small muted">results/metrics-eval-holdout.md</span></div>
         <table class="grid"><thead><tr><th>Dossier</th><th>Scénario</th><th>Décision (attendu)</th><th>Routage (attendu)</th><th class="num">Score</th><th>Signaux</th><th></th></tr></thead><tbody>
         ${ho.cases.map((c) => { const ok = c.decision === c.expected_decision && c.route === c.expected_route; return `<tr data-id="${esc(c.claim_id)}">

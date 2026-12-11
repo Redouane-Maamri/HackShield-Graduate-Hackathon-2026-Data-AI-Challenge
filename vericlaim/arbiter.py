@@ -163,6 +163,17 @@ def decide(store: EvidenceStore, review_threshold: float = REVIEW_THRESHOLD,
 
     # 5. Doute faible.
     label5 = f"Doute faible : dossier ambigu ou score >= {doubt_threshold}"
+    conflict = type_ev.attributes.get("described_type") if type_ev else None
+    if conflict:
+        step(5, label5, True, f"type declare '{incident_type}', description evoquant '{conflict}'")
+        desc_ev = _one(store, "description")
+        conf, parts = _confidence(completeness, _extraction([type_ev, desc_ev]), 0.5)
+        return Decision(**base, decision="undetermined", route="human_review", fraud_risk=risk_level(fraud.score),
+                        citations=_ids(type_ev, desc_ev) + _clause(store, "C-01"), confidence=conf,
+                        confidence_breakdown=parts, needs_human_review=True,
+                        explanation=f"Revue humaine : le type declare ({incident_type}) ne correspond pas a la "
+                                    f"description, qui evoque plutot : {conflict}. La garantie applicable depend "
+                                    "de l'evenement reel (clause C-01) ; un gestionnaire doit le qualifier.")
     if store.consistency.status == "ambiguous" or fraud.score >= doubt_threshold:
         step(5, label5, True, ", ".join(sorted(issue_codes)) or "dossier ambigu")
         conf, parts = _confidence(completeness, _extraction(signal_evs), 0.6)
